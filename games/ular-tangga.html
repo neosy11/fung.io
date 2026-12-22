@@ -4,136 +4,175 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ular Tangga Twist — fung.io</title>
-  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
-  <meta name="theme-color" content="#ff5c35" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/global.css" />
   <link rel="stylesheet" href="../css/ular-tangga.css" />
 </head>
-<body class="hub-page">
-  <header class="navbar">
-    <a href="../index.html" class="brand" id="backHome">
-      <span class="brand-badge">f</span>
-      <span class="brand-text">fung<span class="brand-dot">.io</span></span>
-    </a>
-    <div class="nav-actions">
-      <a href="../index.html" class="btn btn-ghost">← Hub</a>
-      <button id="muteBtn" class="icon-btn" title="Aktifkan/Matikan Suara">🔊</button>
+<body class="ut-page">
+
+  <!-- Header -->
+  <header class="ut-header">
+    <div class="ut-header-left">
+      <a href="../index.html" class="ut-icon-btn" aria-label="Kembali ke Hub" title="Kembali ke Hub">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div>
+        <h1 class="ut-brand">Ular Tangga Twist</h1>
+        <p class="ut-subtitle" id="boardModeLabel">Mode Papan: Klasik</p>
+      </div>
+    </div>
+
+    <div class="ut-header-actions">
+      <button type="button" id="btnSfx" class="ut-icon-btn" aria-label="Suara Efek" title="Aktif/Nonaktifkan Suara">
+        <svg id="sfxIconOn" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        <svg id="sfxIconOff" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+      <button type="button" id="btnRestart" class="ut-btn ut-btn-ghost">Ulang</button>
+      <button type="button" id="btnOpenSetup" class="ut-btn ut-btn-ghost">Pengaturan</button>
     </div>
   </header>
 
-  <!-- Setup View -->
-  <section id="setupView" class="container">
-    <div class="setup-card">
-      <h1>Ular Tangga Twist</h1>
-      <p class="subtitle">Atur jumlah pemain, isi nama, dan pilih kategori soal sebelum mulai!</p>
+  <!-- Main Layout -->
+  <main class="ut-layout">
+    <!-- Area Papan -->
+    <section class="ut-board-card">
+      <div class="ut-board-stage" id="boardStage">
+        <div class="ut-board-grid" id="boardGrid"></div>
+        <svg class="ut-board-overlay" id="boardOverlay" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+        <div class="ut-pawn-layer" id="pawnLayer"></div>
+      </div>
 
-      <div class="field">
-        <label>Mode & Jumlah Pemain</label>
-        <div class="segmented segmented-4">
-          <button class="seg-btn active" data-mode="bot">Bot</button>
-          <button class="seg-btn" data-mode="2p">2P</button>
-          <button class="seg-btn" data-mode="3p">3P</button>
-          <button class="seg-btn" data-mode="4p">4P</button>
+      <div class="ut-legend">
+        <span class="ut-legend-item"><i class="ut-dot dot-ladder"></i>Tangga (Naik)</span>
+        <span class="ut-legend-item"><i class="ut-dot dot-snake"></i>Ular (Turun)</span>
+        <span class="ut-legend-item"><i class="ut-dot dot-twist"></i>Petak Twist (Kuis)</span>
+      </div>
+    </section>
+
+    <!-- Panel Kontrol & Skor -->
+    <aside class="ut-sidebar">
+      <div class="ut-card">
+        <div class="ut-turn-banner" id="turnBanner">
+          <span class="ut-turn-swatch" id="turnSwatch"></span>
+          <div class="ut-turn-meta">
+            <span class="ut-turn-label">GILIRAN SEKARANG</span>
+            <strong id="turnName">Siapkan Pemain</strong>
+          </div>
+          <span class="ut-turn-pos" id="turnPos">P1</span>
         </div>
-      </div>
 
-      <div class="field">
-        <label>Nama Pemain</label>
-        <div class="name-inputs" id="nameInputs"></div>
-      </div>
-
-      <div class="field">
-        <label for="categorySelect">Kategori Soal</label>
-        <select id="categorySelect">
-          <option value="all">Campuran (Semua Kategori)</option>
-          <option value="sains">Sains</option>
-          <option value="matematika">Matematika</option>
-          <option value="sejarah">Sejarah</option>
-          <option value="umum">Pengetahuan Umum</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label>Tata Letak Papan</label>
-        <div class="segmented" id="boardModeGroup">
-          <button type="button" class="seg-btn active" data-board="classic">Klasik</button>
-          <button type="button" class="seg-btn" data-board="random">Chaos MODE</button>
-        </div>
-      </div>
-
-      <button id="startGameBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
-        Mulai Permainan 
-      </button>
-    </div>
-
-    <!-- Leaderboard Lokal -->
-    <div class="setup-card leaderboard-card">
-      <div class="lb-header">
-        <h2>Papan Juara Lokal</h2>
-        <button id="resetLbBtn" class="btn btn-ghost lb-reset-btn">Reset</button>
-      </div>
-      <div id="leaderboardList" class="lb-list"></div>
-    </div>
-  </section>
-
-  <!-- Game View -->
-  <main id="gameView" class="game-layout hidden">
-    <div class="board-wrap" id="boardWrap">
-      <div class="board" id="board"></div>
-      <svg class="board-svg" id="boardSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg>
-      <div id="tokensLayer"></div>
-    </div>
-
-    <aside class="side-panel">
-      <div class="panel-card">
-        <div class="players-row" id="playersRow"></div>
-      </div>
-
-      <div class="panel-card">
-        <div class="dice-area">
-          <div class="dice" id="diceEl"></div>
-          <div style="flex: 1;">
-            <p style="font-size: 0.85rem; color: var(--hub-muted); margin-bottom: 8px; font-weight: 600;">
-              Giliran: <strong id="turnLabel" style="color: var(--hub-ink);">Pemain 1</strong>
-            </p>
-            <button id="rollBtn" class="btn btn-primary" style="width: 100%;">Lempar Dadu</button>
-            <p class="kb-hint">Tekan <kbd>Spasi</kbd> untuk lempar dadu</p>
+        <div class="ut-dice-row">
+          <div class="ut-dice-face" id="diceFace" aria-label="Dadu">
+            <span class="ut-pip" data-pip="1"></span>
+            <span class="ut-pip" data-pip="2"></span>
+            <span class="ut-pip" data-pip="3"></span>
+            <span class="ut-pip" data-pip="4"></span>
+            <span class="ut-pip" data-pip="5"></span>
+            <span class="ut-pip" data-pip="6"></span>
+            <span class="ut-pip" data-pip="7"></span>
+            <span class="ut-pip" data-pip="8"></span>
+            <span class="ut-pip" data-pip="9"></span>
+          </div>
+          <div class="ut-roll-wrap">
+            <button type="button" id="rollBtn" class="ut-btn ut-btn-primary ut-btn-roll" disabled>Lempar Dadu</button>
+            <span class="ut-hint" id="turnHint">Atau tekan tombol Spasi</span>
           </div>
         </div>
+
+        <p class="ut-status-msg" id="statusMsg">Pilih jumlah pemain untuk mulai.</p>
       </div>
 
-      <div class="panel-card">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-          <h3 style="font-size: 1rem;">Log Aktivitas</h3>
-          <button id="restartBtn" class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.78rem;">Ulang</button>
+      <div class="ut-card">
+        <h2 class="ut-card-title">Daftar Pemain</h2>
+        <div class="ut-players-list" id="playersList"></div>
+      </div>
+
+      <div class="ut-card">
+        <h2 class="ut-card-title">Catatan Langkah</h2>
+        <div class="ut-log" id="gameLog"></div>
+      </div>
+
+      <div class="ut-card">
+        <h2 class="ut-card-title">Skor Tertinggi Lokal</h2>
+        <div class="ut-local-lb" id="localBestBox">
+          <p class="ut-muted">Belum ada catatan lokal.</p>
         </div>
-        <div class="log-box" id="logBox"></div>
       </div>
     </aside>
   </main>
 
-  <!-- Modal Kuis / Twist / Menang -->
-  <div class="modal-backdrop" id="modalBackdrop">
-    <div class="modal">
-      <h2 id="modalTitle">Judul Modal</h2>
-      <div class="timer-track hidden" id="timerTrack">
-        <div class="timer-bar" id="timerBar"></div>
+  <!-- Modal Setup -->
+  <div class="ut-backdrop show" id="setupBackdrop">
+    <div class="ut-modal">
+      <div class="ut-modal-head">
+        <div>
+          <h2 class="ut-modal-title">Pengaturan Permainan</h2>
+          <p class="ut-muted">Atur pemain dan papan sebelum mulai.</p>
+        </div>
       </div>
-      <p id="modalBody" style="color: var(--hub-muted); margin-top: 8px; font-weight: 500;"></p>
-      <div class="options-list" id="modalOptions"></div>
-      <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
-        <button id="modalCloseBtn" class="btn btn-primary hidden">Lanjut</button>
+
+      <div class="ut-field">
+        <span class="ut-label">Jumlah Pemain</span>
+        <div class="ut-seg-group">
+          <button type="button" class="ut-seg-btn seg-count active" data-count="2">2 Pemain</button>
+          <button type="button" class="ut-seg-btn seg-count" data-count="3">3 Pemain</button>
+          <button type="button" class="ut-seg-btn seg-count" data-count="4">4 Pemain</button>
+        </div>
+      </div>
+
+      <div class="ut-field">
+        <span class="ut-label">Nama Pemain</span>
+        <div class="ut-player-inputs" id="playerInputs"></div>
+      </div>
+
+      <div class="ut-field">
+        <span class="ut-label">Susunan Papan</span>
+        <div class="ut-seg-group">
+          <button type="button" class="ut-seg-btn seg-mode active" data-mode="classic">Klasik</button>
+          <button type="button" class="ut-seg-btn seg-mode" data-mode="random">Acak Ulang</button>
+        </div>
+      </div>
+
+      <div class="ut-rules-note">
+        Dapat angka 6 mendapat giliran tambahan. Jika melewati petak 100, bidak memantul mundur. Petak kuning (?) memicu kuis bonus (+3 / -2).
+      </div>
+
+      <button type="button" id="startGameBtn" class="ut-btn ut-btn-primary ut-btn-full">Mulai Game</button>
+    </div>
+  </div>
+
+  <!-- Modal Kuis Petak Twist -->
+  <div class="ut-backdrop" id="quizBackdrop">
+    <div class="ut-modal">
+      <div class="ut-quiz-head">
+        <span class="ut-badge" id="quizBadge">PETAK TWIST</span>
+        <span class="ut-quiz-rule" id="quizProgress">Benar +3 | Salah -2</span>
+      </div>
+      <h2 class="ut-quiz-question" id="quizQuestion">Pertanyaan...</h2>
+      <div class="ut-quiz-options" id="quizOptions"></div>
+      <div class="ut-quiz-feedback hidden" id="quizFeedback"></div>
+      <button type="button" id="quizContinueBtn" class="ut-btn ut-btn-primary ut-btn-full hidden">Lanjutkan</button>
+    </div>
+  </div>
+
+  <!-- Modal Menang -->
+  <div class="ut-backdrop" id="winBackdrop">
+    <div class="ut-modal ut-modal-center">
+      <span class="ut-badge badge-win">PERMAINAN SELESAI</span>
+      <h2 class="ut-win-title" id="winTitle">Pemain Menang</h2>
+      <div class="ut-win-score" id="winScoreVal">0 pts</div>
+      <div class="ut-win-stats" id="winStats"></div>
+      <p class="ut-sync-status" id="winSyncStatus">Menyimpan skor...</p>
+      <div class="ut-win-actions">
+        <button type="button" id="winPlayAgainBtn" class="ut-btn ut-btn-primary">Main Lagi</button>
+        <button type="button" id="winSetupBtn" class="ut-btn ut-btn-ghost">Ganti Pemain</button>
+        <a href="../index.html" class="ut-btn ut-btn-ghost">Kembali ke Hub</a>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/supabase-client.js"></script>
+  <script src="../js/supabase-client.js"></script>
   <script src="../js/audio.js"></script>
-  <script src="../js/questions.js"></script>
   <script src="../js/ular-tangga.js"></script>
 </body>
 </html>
