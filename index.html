@@ -18,6 +18,7 @@
       <span class="brand-text">fung<span class="brand-dot">.io</span></span>
     </a>
     <div class="nav-actions">
+      <button id="authBtn" class="btn btn-ghost">Masuk</button>
       <button id="muteBtn" class="icon-btn" title="Aktifkan/Matikan Suara">🔊</button>
     </div>
   </header>
@@ -96,6 +97,44 @@
   <footer class="footer">
     <p>© 2026 <strong>fung.io</strong> — Dibuat biar belajar lebih asik.</p>
   </footer>
+
+  <section class="ret-card" style="margin-top:24px;">
+  <div class="ret-head">
+    <span class="ret-tag">🏆 Leaderboard Global</span>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button type="button" class="seg-btn active" data-lb="ular-tangga" style="padding:4px 10px; font-size:0.76rem;">Ular Tangga</button>
+      <button type="button" class="seg-btn" data-lb="ludo-edu" style="padding:4px 10px; font-size:0.76rem;">Ludo Edu</button>
+      <button type="button" class="seg-btn" data-lb="labirin-sirkuit" style="padding:4px 10px; font-size:0.76rem;">Sirkuit</button>
+    </div>
+  </div>
+  <div id="leaderboardList" style="display:flex; flex-direction:column; gap:6px;">
+    <p style="font-size:0.86rem; color:var(--hub-muted);">Memuat skor...</p>
+  </div>
+</section>
+
+  <!-- Modal Login / Daftar -->
+<div class="modal-backdrop" id="authBackdrop">
+  <div class="modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h2 id="authTitle">Masuk ke fung.io</h2>
+      <button id="authCloseBtn" class="icon-btn" type="button">✕</button>
+    </div>
+    <p id="authSubtitle" style="color:var(--hub-muted); font-size:0.88rem; margin-bottom:14px;">
+      Simpan progres, lencana, dan skor leaderboard ke cloud!
+    </p>
+    <form id="authForm" style="display:flex; flex-direction:column; gap:10px;">
+      <input type="text" id="authUsername" class="auth-input hidden" placeholder="Username (contoh: Syauqi)" maxlength="16" />
+      <input type="email" id="authEmail" class="auth-input" placeholder="Email" required />
+      <input type="password" id="authPassword" class="auth-input" placeholder="Password (min. 6 karakter)" minlength="6" required />
+      <p id="authError" style="color:#dc2626; font-size:0.82rem; font-weight:700;" class="hidden"></p>
+      <button type="submit" id="authSubmitBtn" class="btn btn-primary" style="width:100%; margin-top:4px;">Masuk</button>
+    </form>
+    <p style="text-align:center; font-size:0.84rem; margin-top:12px; color:var(--hub-muted);">
+      <span id="authToggleText">Belum punya akun?</span>
+      <button type="button" id="authToggleBtn" style="background:none; border:none; color:var(--hub-ink); font-weight:800; cursor:pointer; text-decoration:underline;">Daftar di sini</button>
+    </p>
+  </div>
+</div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-client.js"></script>
