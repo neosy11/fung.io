@@ -1,0 +1,340 @@
+/* ===== Tombol & Helper Konsisten Tabletop ===== */
+.hub-page .btn-ghost {
+  background: #ffffff;
+  color: var(--hub-ink);
+  border: 2.5px solid var(--hub-ink);
+  box-shadow: 3px 3px 0 var(--hub-ink);
+}
+.hub-page .btn-ghost:hover {
+  background: #f4f1ea;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--hub-ink);
+}
+
+.btn-sm { padding: 8px 12px; font-size: 0.82rem; }
+
+.stat-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid var(--hub-ink);
+  box-shadow: 2px 2px 0 var(--hub-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--hub-ink);
+}
+
+/* ===== Grid Pilih Level ===== */
+.level-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.level-card {
+  background: #ffffff;
+  border: 2.5px solid var(--hub-ink);
+  border-top: 8px solid #f59e0b;
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 5px 5px 0 var(--hub-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s var(--ease-spring);
+}
+.level-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--hub-ink);
+}
+.level-card.done {
+  border-top-color: #10b981;
+  background: #f0fdf4;
+}
+.level-card h2 { font-size: 1.25rem; color: var(--hub-ink); }
+.level-card p { font-size: 0.86rem; color: var(--hub-muted); font-weight: 600; flex: 1; }
+
+/* ===== Area Main PCB ===== */
+.game-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 620px;
+  margin: 0 auto 18px;
+}
+
+.hud-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.circuit-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+  background: #0f3d2e;
+  border: 4px solid var(--hub-ink);
+  border-radius: 22px;
+  padding: 14px;
+  box-shadow: 9px 9px 0 var(--hub-ink);
+}
+
+.circuit-board {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+
+.c-tile {
+  position: relative;
+  background: #14533e;
+  border: 2.5px solid #09261d;
+  border-radius: 12px;
+  cursor: pointer;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08);
+}
+
+.c-tile:hover:not(.locked) {
+  border-color: #fde047;
+  transform: scale(0.97);
+}
+
+.c-tile.powered {
+  background: #18644a;
+  border-color: #fde047;
+  box-shadow: inset 0 0 12px rgba(253, 224, 71, 0.25);
+}
+
+.c-tile.locked {
+  background: #0c3326;
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: #4ade80;
+}
+
+.c-tile.source {
+  background: #1f4d3b;
+}
+
+/* SVG Kabel di dalam tile */
+.c-svg {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+
+.wire-bg {
+  stroke: #09261d;
+  stroke-width: 24;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.wire-line {
+  stroke: #5b8a77;
+  stroke-width: 14;
+  stroke-linecap: round;
+  fill: none;
+  transition: stroke 0.22s ease, filter 0.22s ease;
+}
+
+.c-tile.powered .wire-line {
+  stroke: #fde047;
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.85));
+}
+
+.node-badge {
+  position: absolute;
+  font-size: clamp(1rem, 2.8vw, 1.55rem);
+  pointer-events: none;
+  z-index: 3;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.c-tile.target:not(.powered) .node-badge {
+  filter: grayscale(1) opacity(0.55);
+}
+
+.c-tile.target.powered .node-badge {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.95));
+}
+
+.lock-badge {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  font-size: 0.65rem;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.circuit-hint {
+  text-align: center;
+  margin-top: 16px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--hub-muted);
+}
+
+/* ===== Modal Menang ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.58);
+  display: grid;
+  place-items: center;
+  z-index: 60;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.modal-backdrop.show { opacity: 1; pointer-events: auto; }
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border: 3px solid var(--hub-ink);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 7px 7px 0 var(--hub-ink);
+}
+
+.win-stamp {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 3px solid #16a34a;
+  color: #16a34a;
+  font-family: 'Fredoka', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  transform: rotate(-5deg);
+}
+
+.win-body {
+  color: var(--hub-muted);
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.fact-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--hub-ink);
+  background: #fef9c3;
+  color: #18181b;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.hidden { display: none !important; }
+
+/* ===== Animasi Unik Per Perangkat Saat Dialiri Listrik ===== */
+.c-tile.target.powered[data-device="lamp"] .node-badge {
+  animation: lampGlow 0.9s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px rgba(253, 224, 71, 1));
+}
+@keyframes lampGlow {
+  from { transform: scale(1.1); opacity: 0.92; }
+  to   { transform: scale(1.3); opacity: 1; }
+}
+
+.c-tile.target.powered[data-device="fan"] .node-badge {
+  animation: fanSpin 0.45s linear infinite;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95));
+}
+@keyframes fanSpin {
+  from { transform: scale(1.18) rotate(0deg); }
+  to   { transform: scale(1.18) rotate(360deg); }
+}
+
+.c-tile.target.powered[data-device="bell"] .node-badge {
+  animation: bellRing 0.38s ease-in-out infinite;
+  filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.95));
+}
+@keyframes bellRing {
+  0%, 100% { transform: scale(1.18) rotate(0deg); }
+  25%      { transform: scale(1.22) rotate(-18deg); }
+  75%      { transform: scale(1.22) rotate(18deg); }
+}
+
+.c-tile.target.powered[data-device="screen"] .node-badge {
+  animation: screenPulse 0.8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px rgba(34, 211, 238, 1));
+}
+@keyframes screenPulse {
+  from { transform: scale(1.08); filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.8)); }
+  to   { transform: scale(1.24); filter: drop-shadow(0 0 16px rgba(34, 211, 238, 1)); }
+}
+
+.c-tile.target.powered[data-device="traffic"] .node-badge {
+  animation: signalPulse 0.65s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px rgba(74, 222, 128, 1));
+}
+@keyframes signalPulse {
+  from { transform: scale(1.12); opacity: 0.88; }
+  to   { transform: scale(1.26); opacity: 1; }
+}
+
+.c-tile.target.powered[data-device="gear"] .node-badge {
+  animation: gearSpin 1.1s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(250, 204, 21, 1));
+}
+@keyframes gearSpin {
+  from { transform: scale(1.18) rotate(0deg); }
+  to   { transform: scale(1.18) rotate(-360deg); }
+}
+/* ===== Ukuran & Warna Menyala Custom SVG ===== */
+.device-svg {
+  width: clamp(28px, 6vw, 44px);
+  height: clamp(28px, 6vw, 44px);
+  display: block;
+}
+
+.lock-svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.c-tile.target.powered[data-device="lamp"] .svg-fill   { fill: #fde047; }
+.c-tile.target.powered[data-device="fan"] .svg-fill    { fill: #38bdf8; }
+.c-tile.target.powered[data-device="bell"] .svg-fill   { fill: #fb923c; }
+.c-tile.target.powered[data-device="screen"] .svg-fill { fill: #22d3ee; }
+.c-tile.target.powered[data-device="gear"] .svg-fill   { fill: #facc15; }
+
+.c-tile.target.powered[data-device="traffic"] .svg-fill-r { fill: #ef4444; }
+.c-tile.target.powered[data-device="traffic"] .svg-fill-y { fill: #facc15; }
+.c-tile.target.powered[data-device="traffic"] .svg-fill-g { fill: #22c55e; }

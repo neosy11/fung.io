@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misteri Logika — fung.io</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <meta name="theme-color" content="#ff5c35" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/misteri-logika.css" />
+</head>
+<body class="hub-page">
+  <header class="navbar">
+    <a href="../index.html" class="brand">
+      <span class="brand-badge">f</span>
+      <span class="brand-text">fung<span class="brand-dot">.io</span></span>
+    </a>
+    <div class="nav-actions">
+      <a href="../index.html" class="btn btn-ghost">← Hub</a>
+      <button id="muteBtn" class="icon-btn" title="Aktifkan/Matikan Suara">🔊</button>
+    </div>
+  </header>
+
+  <!-- Pilih Kasus -->
+  <section id="caseSelectView" class="container">
+    <div class="hero" style="margin-bottom: 28px;">
+      <div class="hero-tag">Meja Investigasi</div>
+      <h1>🕵️ Misteri <span class="highlight">Logika</span></h1>
+      <p>Pilih kasus, periksa alibi tersangka dan barang bukti, lalu temukan pelaku sebenarnya dengan penalaran jernih.</p>
+    </div>
+
+    <div class="case-list-topbar">
+      <span id="solvedSummary" class="stat-pill">🗂️ Terpecahkan: 0/6</span>
+      <button id="resetProgressBtn" class="btn btn-ghost btn-sm">Reset Progres</button>
+    </div>
+
+    <div class="case-grid" id="caseGrid"></div>
+  </section>
+
+  <!-- Ruang Investigasi -->
+  <main id="playView" class="container hidden">
+    <div class="case-topbar">
+      <button id="backToCasesBtn" class="btn btn-ghost">← Pilih Kasus</button>
+      <div class="detective-stats">
+        <span class="stat-pill">🔍 Bukti Dibuka: <strong id="clueCount">0/4</strong></span>
+        <span class="stat-pill">💡 Nyawa Tebak: <strong id="livesCount">2</strong></span>
+      </div>
+    </div>
+
+    <section class="dossier-card">
+      <div class="dossier-header">
+        <span class="card-badge live" id="caseDifficulty">Sedang</span>
+        <h2 id="caseTitle">Judul Kasus</h2>
+      </div>
+      <p class="dossier-story" id="caseStory"></p>
+    </section>
+
+    <!-- Buku Catatan Detektif Mini -->
+    <details class="notepad-card">
+      <summary>📝 Buku Catatan Detektif (Opsional)</summary>
+      <textarea
+        id="detectiveNotes"
+        rows="3"
+        placeholder="Tulis dugaan, kejanggalan waktu, atau kesimpulanmu di sini... (otomatis tersimpan)"
+      ></textarea>
+    </details>
+
+    <div class="investigation-grid">
+      <!-- Kolom Bukti -->
+      <section class="inv-panel">
+        <div class="inv-panel-header">
+          <h3>📁 Barang Bukti</h3>
+          <button id="revealClueBtn" class="btn btn-primary btn-sm">Buka Bukti Berikutnya</button>
+        </div>
+        <div class="clues-list" id="cluesList"></div>
+      </section>
+
+      <!-- Kolom Tersangka -->
+      <section class="inv-panel">
+        <div class="inv-panel-header">
+          <h3>🧑‍🤝‍🧑 Alibi Tersangka</h3>
+        </div>
+        <div class="suspects-list" id="suspectsList"></div>
+      </section>
+    </div>
+
+    <!-- Form Dakwaan -->
+    <section class="accuse-card">
+      <div>
+        <h3>⚖️ Siapa Pelakunya?</h3>
+        <p id="accuseHint">Pilih satu tersangka di atas, lalu tekan tombol tuduh.</p>
+      </div>
+      <button id="accuseBtn" class="btn btn-primary" disabled>Tuduh Tersangka →</button>
+    </section>
+  </main>
+
+  <!-- Modal Hasil -->
+  <div class="modal-backdrop" id="resultBackdrop">
+    <div class="modal">
+    <div class="closed-stamp hidden" id="closedStamp">KASUS DITUTUP</div>
+      <h2 id="resultTitle">Hasil</h2>
+      <p id="resultBody" class="result-body"></p>
+      <div id="resultExplanation" class="result-explanation hidden"></div>
+      <div class="modal-actions">
+        <button id="resultBtn" class="btn btn-primary">Lanjut</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cutscene Storyboard / Sneak Peek Kasus -->
+  <div class="cutscene-backdrop" id="cutsceneBackdrop">
+    <div class="cutscene-card">
+      <!-- Progress bar slide -->
+      <div class="cutscene-progress" id="cutsceneProgress"></div>
+
+      <!-- Konten adegan yang berganti -->
+      <div class="cutscene-stage" id="cutsceneStage"></div>
+
+      <div class="cutscene-actions">
+        <button id="cutsceneSkipBtn" class="btn btn-ghost btn-sm">Lewati Intro</button>
+        <div class="cutscene-nav-btns">
+          <button id="cutsceneNextBtn" class="btn btn-primary btn-sm">Lanjut Adegan →</button>
+          <button id="cutsceneStartBtn" class="btn btn-primary hidden">Buka Meja Investigasi →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/misteri-logika.js"></script>
+</body>
+</html>

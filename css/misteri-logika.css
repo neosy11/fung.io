@@ -1,0 +1,710 @@
+/* Navbar tombol ghost di tema tabletop */
+.hub-page .btn-ghost {
+  background: #ffffff;
+  color: var(--hub-ink);
+  border: 2.5px solid var(--hub-ink);
+  box-shadow: 3px 3px 0 var(--hub-ink);
+}
+.hub-page .btn-ghost:hover {
+  background: #f4f1ea;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--hub-ink);
+}
+
+.btn-sm {
+  padding: 8px 12px;
+  font-size: 0.82rem;
+}
+
+/* Grid Pilihan Kasus */
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 22px;
+}
+
+.case-card {
+  background: #ffffff;
+  border: 2.5px solid var(--hub-ink);
+  border-top: 8px solid #38bdf8;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 5px 5px 0 var(--hub-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.2s var(--ease-spring), box-shadow 0.2s var(--ease-spring);
+  animation: fadeUp 0.45s var(--ease-spring) both;
+}
+
+.case-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 8px 8px 0 var(--hub-ink);
+}
+
+.case-card.solved {
+  border-top-color: #10b981;
+  background: #f0fdf4;
+}
+
+.case-card h2 {
+  font-size: 1.3rem;
+  color: var(--hub-ink);
+}
+
+.case-card p {
+  font-size: 0.9rem;
+  color: var(--hub-muted);
+  font-weight: 500;
+  flex: 1;
+}
+
+/* Topbar Investigasi */
+.case-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.detective-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 2.5px solid var(--hub-ink);
+  box-shadow: 2px 2px 0 var(--hub-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--hub-ink);
+}
+
+/* Kartu Dossier Kasus */
+.dossier-card {
+  background: #fef9c3;
+  border: 3px solid var(--hub-ink);
+  border-radius: 18px;
+  padding: 22px 24px;
+  box-shadow: 6px 6px 0 var(--hub-ink);
+  margin-bottom: 22px;
+}
+
+.dossier-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.dossier-header h2 {
+  font-size: 1.65rem;
+  color: var(--hub-ink);
+}
+
+.dossier-story {
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: #27272a;
+  line-height: 1.6;
+}
+
+/* Grid 2 Kolom Investigasi */
+.investigation-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 820px) {
+  .investigation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inv-panel {
+  background: #ffffff;
+  border: 2.5px solid var(--hub-ink);
+  border-radius: 18px;
+  padding: 20px;
+  box-shadow: 5px 5px 0 var(--hub-ink);
+}
+
+.inv-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.inv-panel-header h3 {
+  font-size: 1.15rem;
+  color: var(--hub-ink);
+}
+
+/* Bukti */
+.clues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.clue-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--hub-ink);
+  background: #faf6ee;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--hub-ink);
+  animation: fadeUp 0.28s var(--ease-spring) both;
+}
+
+.clue-item.locked {
+  background: #f4f4f5;
+  border-style: dashed;
+  border-color: #a1a1aa;
+  color: #71717a;
+}
+
+.clue-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #fde047;
+  border: 1.5px solid var(--hub-ink);
+  margin-bottom: 4px;
+}
+
+/* Tersangka */
+.suspects-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.suspect-card {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2.5px solid var(--hub-ink);
+  background: #faf6ee;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.suspect-card:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--hub-ink);
+}
+
+.suspect-card.selected {
+  background: #fed7aa;
+  box-shadow: 3px 3px 0 var(--hub-ink);
+}
+
+.suspect-name {
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: var(--hub-ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.suspect-role {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--hub-muted);
+}
+
+.suspect-alibi {
+  margin-top: 4px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #27272a;
+}
+
+/* Bar Tuduhan */
+.accuse-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: #ffffff;
+  border: 3px solid var(--hub-ink);
+  border-radius: 18px;
+  padding: 18px 22px;
+  box-shadow: 5px 5px 0 var(--hub-ink);
+}
+
+.accuse-card h3 {
+  font-size: 1.15rem;
+  color: var(--hub-ink);
+}
+
+.accuse-card p {
+  font-size: 0.88rem;
+  color: var(--hub-muted);
+  font-weight: 600;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.58);
+  display: grid;
+  place-items: center;
+  z-index: 50;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.modal-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  color: var(--hub-ink);
+  border: 3px solid var(--hub-ink);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 7px 7px 0 var(--hub-ink);
+  transform: scale(0.92) translateY(10px);
+  transition: transform 0.24s var(--ease-spring);
+}
+.modal-backdrop.show .modal {
+  transform: scale(1) translateY(0);
+}
+
+.result-body {
+  color: var(--hub-muted);
+  font-weight: 600;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.result-explanation {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 2px solid var(--hub-ink);
+  background: #dcfce7;
+  color: #14532d;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hidden {
+  display: none !important;
+}
+/* ===== Cutscene Intro Kasus ===== */
+.cutscene-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.92);
+  display: grid;
+  place-items: center;
+  z-index: 70;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+.cutscene-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.cutscene-card {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  background: #faf6ee;
+  color: var(--hub-ink);
+  border: 3.5px solid var(--hub-ink);
+  border-radius: 20px;
+  padding: 36px 28px 26px;
+  box-shadow: 9px 9px 0 var(--hub-accent);
+  transform: scale(0.92) translateY(16px);
+  transition: transform 0.35s var(--ease-spring);
+  overflow: hidden;
+}
+
+.cutscene-backdrop.show .cutscene-card {
+  transform: scale(1) translateY(0);
+}
+
+.cutscene-stamp {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 3px solid #dc2626;
+  color: #dc2626;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 0.82rem;
+  letter-spacing: 0.12em;
+  border-radius: 8px;
+  transform: rotate(-8deg) scale(2.2);
+  opacity: 0;
+  margin-bottom: 14px;
+}
+
+.cutscene-backdrop.show .cutscene-stamp {
+  animation: stampSlam 0.42s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: rotate(-16deg) scale(2.4);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(-5deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+.cutscene-meta {
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--hub-muted);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.cutscene-title {
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  color: var(--hub-ink);
+  min-height: 2.3rem;
+  margin-bottom: 10px;
+}
+
+.cutscene-sub {
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: #27272a;
+  line-height: 1.55;
+  min-height: 3.2rem;
+}
+
+/* Kursor berkedip saat efek mesin ketik */
+.typing-cursor::after {
+  content: '|';
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--hub-accent);
+  animation: blinkCursor 0.7s infinite;
+}
+
+@keyframes blinkCursor {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.cutscene-actions {
+  margin-top: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Staggered reveal saat masuk meja investigasi */
+.inv-enter {
+  animation: fadeUp 0.45s var(--ease-spring) both;
+}
+
+.clue-pop {
+  animation: clueReveal 0.35s var(--ease-spring) both;
+}
+
+@keyframes clueReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+/* ===== Storyboard Cutscene (Sneak Peek Adegan) ===== */
+.cutscene-progress {
+  display: grid;
+  grid-auto-flow: column;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.cs-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: #e4e4e7;
+  overflow: hidden;
+}
+
+.cs-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--hub-accent);
+  transition: width 0.35s ease;
+}
+
+.cs-bar.done .cs-bar-fill,
+.cs-bar.active .cs-bar-fill {
+  width: 100%;
+}
+
+.cutscene-stage {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cs-scene {
+  animation: csSlideIn 0.38s var(--ease-spring) both;
+}
+
+@keyframes csSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.cs-visual {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  border: 3px solid var(--hub-ink);
+  box-shadow: 4px 4px 0 var(--hub-ink);
+  display: grid;
+  place-items: center;
+  font-size: 2.2rem;
+  margin-bottom: 14px;
+  animation: csFloat 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes csFloat {
+  from { transform: translateY(0) rotate(-2deg); }
+  to   { transform: translateY(-5px) rotate(2deg); }
+}
+
+.cs-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 2px solid var(--hub-ink);
+  background: #fde047;
+  color: var(--hub-ink);
+  margin-bottom: 8px;
+}
+
+.cs-lineup {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.cs-suspect-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 2px solid var(--hub-ink);
+  background: #ffffff;
+  box-shadow: 2px 2px 0 var(--hub-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  opacity: 0;
+  animation: clueReveal 0.32s var(--ease-spring) forwards;
+}
+
+.cs-suspect-chip .cs-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--hub-ink);
+  background: #fed7aa;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.cs-suspect-chip small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--hub-muted);
+}
+
+.cutscene-nav-btns {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+/* ===== Topbar Pilih Kasus & Reset ===== */
+.case-list-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+/* ===== Buku Catatan Detektif Mini ===== */
+.notepad-card {
+  background: #ffffff;
+  border: 2.5px solid var(--hub-ink);
+  border-radius: 16px;
+  padding: 12px 18px;
+  box-shadow: 4px 4px 0 var(--hub-ink);
+  margin-bottom: 22px;
+}
+
+.notepad-card summary {
+  font-weight: 800;
+  font-size: 0.94rem;
+  color: var(--hub-ink);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.notepad-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.notepad-card[open] summary {
+  margin-bottom: 10px;
+}
+
+.notepad-card textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--hub-ink);
+  background: #faf6ee;
+  color: var(--hub-ink);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.5;
+  outline: none;
+}
+
+.notepad-card textarea:focus {
+  border-color: var(--hub-accent);
+}
+
+/* ===== Coret / Tandai Tersangka Aman ===== */
+.suspect-card.eliminated {
+  background: #f4f4f5;
+  border-style: dashed;
+  border-color: #a1a1aa;
+  opacity: 0.72;
+}
+
+.suspect-card.eliminated .suspect-name span:first-child,
+.suspect-card.eliminated .suspect-alibi {
+  text-decoration: line-through;
+  color: #71717a;
+}
+
+.suspect-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1.5px dashed rgba(24, 24, 27, 0.14);
+}
+
+.elim-btn {
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1.5px solid var(--hub-ink);
+  background: #ffffff;
+  color: var(--hub-ink);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.elim-btn:hover {
+  background: #e4e4e7;
+  transform: translateY(-1px);
+}
+
+.suspect-card.eliminated .elim-btn {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+/* ===== Stempel KASUS DITUTUP ===== */
+.closed-stamp {
+  display: inline-block;
+  padding: 4px 12px;
+  border: 3px solid #16a34a;
+  color: #16a34a;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 700;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  transform: rotate(-6deg);
+  animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

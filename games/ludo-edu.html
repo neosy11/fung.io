@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ludo Edu — fung.io</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <meta name="theme-color" content="#ff5c35" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/ludo-edu.css" />
+</head>
+<body class="hub-page">
+  <header class="navbar">
+    <a href="../index.html" class="brand">
+      <span class="brand-badge">f</span>
+      <span class="brand-text">fung<span class="brand-dot">.io</span></span>
+    </a>
+    <div class="nav-actions">
+      <a href="../index.html" class="btn btn-ghost">← Hub</a>
+      <button id="muteBtn" class="icon-btn" title="Aktifkan/Matikan Suara">🔊</button>
+    </div>
+  </header>
+
+  <!-- Setup View -->
+  <section id="setupView" class="container">
+    <div class="setup-card">
+      <h1>🎲 Ludo Edu</h1>
+      <p class="subtitle">Balapan cepat 2 bidak per pemain menuju markas tengah! Jawab kotak kuis untuk bonus langkah.</p>
+
+      <div class="field">
+        <label>Mode & Jumlah Pemain</label>
+        <div class="segmented" id="ludoModeGroup">
+          <button type="button" class="seg-btn active" data-mode="bot">vs Bot</button>
+          <button type="button" class="seg-btn" data-mode="2p">2P</button>
+          <button type="button" class="seg-btn" data-mode="3p">3P</button>
+          <button type="button" class="seg-btn" data-mode="4p">4P</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Nama Pemain</label>
+        <div class="name-inputs" id="nameInputs"></div>
+      </div>
+
+      <div class="field">
+        <label for="categorySelect">Kategori Kuis</label>
+        <select id="categorySelect">
+          <option value="all">Campuran (Semua Kategori)</option>
+          <option value="sains">Sains</option>
+          <option value="matematika">Matematika</option>
+          <option value="sejarah">Sejarah</option>
+          <option value="umum">Pengetahuan Umum</option>
+        </select>
+      </div>
+
+      <button id="startGameBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;">
+        Mulai Balapan
+      </button>
+    </div>
+  </section>
+
+  <!-- Game View -->
+  <main id="gameView" class="game-layout hidden">
+    <div class="board-wrap" id="boardWrap">
+      <div class="board-stage">
+        <div class="ludo-board" id="ludoBoard"></div>
+        <!-- Layer Overlay Grafis Markas, Tengah Segitiga & Bidak Animasi -->
+        <div class="board-decor-layer" id="boardDecor"></div>
+        <div class="tokens-layer" id="tokensLayer"></div>
+      </div>
+    </div>
+
+    <aside class="side-panel">
+      <div class="panel-card">
+        <div class="players-row" id="playersRow"></div>
+      </div>
+
+      <div class="panel-card">
+        <div class="dice-area">
+          <div class="dice" id="diceEl"></div>
+          <div style="flex: 1;">
+            <p style="font-size: 0.85rem; color: var(--hub-muted); margin-bottom: 8px; font-weight: 600;">
+              Giliran: <strong id="turnLabel" style="color: var(--hub-ink);">Pemain 1</strong>
+            </p>
+            <button id="rollBtn" class="btn btn-primary" style="width: 100%;">Lempar Dadu</button>
+            <p class="kb-hint">Tekan <kbd>Spasi</kbd> untuk lempar dadu</p>
+          </div>
+        </div>
+        <p id="actionHint" class="action-hint">Lempar dadu untuk mulai!</p>
+      </div>
+
+      <div class="panel-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="font-size: 1rem;">Log Aktivitas</h3>
+          <button id="restartBtn" class="btn btn-ghost" style="padding: 6px 12px; font-size: 0.78rem;">Ulang</button>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Modal Kuis / Menang -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2 id="modalTitle">Judul Modal</h2>
+      <div class="timer-track hidden" id="timerTrack">
+        <div class="timer-bar" id="timerBar"></div>
+      </div>
+      <p id="modalBody" style="color: var(--hub-muted); margin-top: 8px; font-weight: 500;"></p>
+      <div class="options-list" id="modalOptions"></div>
+      <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+        <button id="modalCloseBtn" class="btn btn-primary hidden">Lanjut</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/questions.js"></script>
+  <script src="../js/ludo-edu.js"></script>
+</body>
+</html>

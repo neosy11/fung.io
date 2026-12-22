@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Labirin Sirkuit — fung.io</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <meta name="theme-color" content="#ff5c35" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/global.css" />
+  <link rel="stylesheet" href="../css/labirin-sirkuit.css" />
+</head>
+<body class="hub-page">
+  <header class="navbar">
+    <a href="../index.html" class="brand">
+      <span class="brand-badge">f</span>
+      <span class="brand-text">fung<span class="brand-dot">.io</span></span>
+    </a>
+    <div class="nav-actions">
+      <a href="../index.html" class="btn btn-ghost">← Hub</a>
+      <button id="muteBtn" class="icon-btn" title="Aktifkan/Matikan Suara">🔊</button>
+    </div>
+  </header>
+
+  <!-- Pilih Level -->
+  <section id="levelSelectView" class="container">
+    <div class="hero" style="margin-bottom: 24px;">
+      <div class="hero-tag">Puzzle Logika & Listrik</div>
+      <h1>⚡ Labirin <span class="highlight">Sirkuit</span></h1>
+      <p>Putar ubin kabel untuk menghubungkan daya dari baterai ke seluruh lampu LED. Aliran listrik otomatis menyala saat jalur tersambung!</p>
+    </div>
+
+    <div class="level-topbar">
+      <span id="progressPill" class="stat-pill">🔌 Selesai: 0/6</span>
+      <button id="resetProgressBtn" class="btn btn-ghost btn-sm">Reset Progres</button>
+    </div>
+
+    <div class="level-grid" id="levelGrid"></div>
+  </section>
+
+  <!-- Area Main -->
+  <main id="playView" class="container hidden">
+    <div class="game-topbar">
+      <button id="backToLevelsBtn" class="btn btn-ghost btn-sm">← Pilih Level</button>
+      <div class="hud-pills">
+        <span class="stat-pill">⚡ Level <strong id="hudLevel">1</strong></span>
+        <span class="stat-pill">💡 LED: <strong id="hudLights">0/1</strong></span>
+        <span class="stat-pill">🔄 Putaran: <strong id="hudMoves">0</strong></span>
+      </div>
+      <button id="restartLevelBtn" class="btn btn-ghost btn-sm">Ulang</button>
+    </div>
+
+    <div class="circuit-wrap">
+      <div class="circuit-board" id="circuitBoard"></div>
+    </div>
+
+    <p class="circuit-hint" id="circuitHint">Klik ubin kabel untuk memutarnya 90° searah jarum jam.</p>
+  </main>
+
+  <!-- Modal Level Selesai -->
+  <div class="modal-backdrop" id="winBackdrop">
+    <div class="modal">
+      <div class="win-stamp">SIRKUIT AKTIF!</div>
+      <h2 id="winTitle">Level Selesai</h2>
+      <p id="winBody" class="win-body"></p>
+      <div class="fact-box" id="winFact"></div>
+      <div class="modal-actions">
+        <button id="winLevelsBtn" class="btn btn-ghost">Daftar Level</button>
+        <button id="winNextBtn" class="btn btn-primary">Level Berikutnya →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/audio.js"></script>
+  <script src="../js/labirin-sirkuit.js"></script>
+</body>
+</html>

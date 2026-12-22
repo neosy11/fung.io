@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fung.io — Main & Belajar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/global.css" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <meta name="theme-color" content="#ff5c35" />
+</head>
+<body class="hub-page">
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <span class="brand-badge">f</span>
+      <span class="brand-text">fung<span class="brand-dot">.io</span></span>
+    </a>
+    <div class="nav-actions">
+      <button id="muteBtn" class="icon-btn" title="Aktifkan/Matikan Suara">🔊</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-tag">Papan Permainan Digital</div>
+      <h1>Belajar nggak harus kaku. <span class="highlight">Main aja dulu.</span></h1>
+      <p>Kumpulan game edukatif buat mabar bareng teman, adu cepat logika, atau sekadar isi waktu luang.</p>
+    </section>
+
+    <section class="game-grid">
+      <!-- Game Aktif -->
+      <article class="game-card active-card card-amber" data-href="games/ular-tangga.html">
+        <img src="assets/cover-ular-tangga.jpg" alt="Cover Ular Tangga Twist" class="card-cover" />
+        <div class="card-top">
+          <span class="card-badge live">Bisa Dimainkan</span>
+        </div>
+        <h2>Ular Tangga Twist</h2>
+        <p>Naik tangga lewat kuis cepat, kumpulkan perisai anti-ular, dan hati-hati sama kotak misteri.</p>
+        <div class="card-meta">
+          <span>1–2 Pemain</span>
+          <span>•</span>
+          <span>4 Kategori</span>
+        </div>
+        <a href="games/ular-tangga.html" class="btn btn-primary">Main Sekarang →</a>
+      </article>
+
+      <article class="game-card active-card card-sky" data-href="games/misteri-logika.html">
+        <img src="assets/cover-misteri-logika.jpg" alt="Cover Misteri Logika" class="card-cover" />
+        <div class="card-top">
+          <span class="card-badge live">Bisa Dimainkan</span>
+        </div>
+        <h2>Misteri Logika</h2>
+        <p>Baca petunjuk, cek alibi tersangka, dan pecahkan kasus kriminal ringan lewat deduksi.</p>
+        <div class="card-meta">
+          <span>Solo / Bareng</span>
+          <span>•</span>
+          <span>6 Kasus</span>
+        </div>
+        <a href="games/misteri-logika.html" class="btn btn-primary">Main Sekarang →</a>
+      </article>
+
+      <article class="game-card active-card card-mint" data-href="games/ludo-edu.html">
+        <img src="assets/cover-ludo-edu.jpg" alt="Cover Ludo Edu" class="card-cover" />
+        <div class="card-top">
+          <span class="card-badge live">Bisa Dimainkan</span>
+        </div>
+        <h2>Ludo Edu</h2>
+        <p>Balapan pulang ke markas dengan tantangan trivia dan bonus langkah di kotak kuis.</p>
+        <div class="card-meta">
+          <span>2–4 Pemain</span>
+          <span>•</span>
+          <span>Strategi</span>
+        </div>
+        <a href="games/ludo-edu.html" class="btn btn-primary">Main Sekarang →</a>
+      </article>
+
+      <article class="game-card active-card card-sun" data-href="games/labirin-sirkuit.html">
+        <img src="assets/cover-labirin-sirkuit.jpg" alt="Cover Labirin Sirkuit" class="card-cover" />
+        <div class="card-top">
+          <span class="card-badge live">Bisa Dimainkan</span>
+        </div>
+        <h2>Labirin Sirkuit</h2>
+        <p>Putar jalur kabel papan PCB untuk menyalakan seluruh lampu LED lewat logika rangkaian listrik.</p>
+        <div class="card-meta">
+          <span>Solo</span>
+          <span>•</span>
+          <span>6 Level</span>
+        </div>
+        <a href="games/labirin-sirkuit.html" class="btn btn-primary">Main Sekarang →</a>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© 2026 <strong>fung.io</strong> — Dibuat biar belajar lebih asik.</p>
+  </footer>
+
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
