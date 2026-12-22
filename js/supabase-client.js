@@ -48,12 +48,18 @@ async function recordWin(gameKey, score = 100) {
 async function getTopLeaderboard(game, limit = 10) {
   const { data, error } = await FungDB
     .from('leaderboard')
-    .select('username, score, created_at')
+    .select('user_id, username, score, created_at')
     .eq('game', game)
     .order('score', { ascending: false })
-    .limit(limit);
+    .limit(1000);
 
-  return error ? [] : data;
+  if (error) return [];
+
+  // Data sudah urut skor, jadi baris pertama tiap akun = skor terbaiknya
+  const seen = new Set();
+  return data
+    .filter((r) => !seen.has(r.user_id) && seen.add(r.user_id))
+    .slice(0, limit);
 }
 
 // 6. Sinkronisasi otomatis progres localStorage (Labirin Sirkuit & Misteri Logika)

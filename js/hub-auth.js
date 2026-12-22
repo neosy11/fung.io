@@ -201,12 +201,17 @@ document.addEventListener('DOMContentLoaded', () => {
       lbList.innerHTML = '<p style="font-size:0.84rem; color:var(--hub-muted);">Belum ada skor tercatat. Jadilah yang pertama!</p>';
       return;
     }
-    lbList.innerHTML = rows.map((r, i) => `
-      <div class="lb-row">
-        <span>#${i + 1} ${r.username}</span>
-        <span>${r.score} pts</span>
-      </div>
-    `).join('');
+    // textContent: username dari database tampil sebagai teks biasa, bukan HTML
+    lbList.replaceChildren(...rows.map((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'lb-row';
+      const name = document.createElement('span');
+      name.textContent = `#${i + 1} ${r.username}`;
+      const score = document.createElement('span');
+      score.textContent = `${r.score} pts`;
+      row.append(name, score);
+      return row;
+    }));
   }
 
   document.querySelectorAll('[data-lb]').forEach((btn) => {

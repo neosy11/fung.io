@@ -707,6 +707,12 @@
       if (winSyncStatus) winSyncStatus.textContent = 'Memeriksa akun untuk Leaderboard Global...';
       winBackdrop?.classList.add('show');
 
+      // Skor online hanya untuk Pemain 1 (pemilik akun di perangkat ini)
+      if (player !== players[0]) {
+        if (winSyncStatus) winSyncStatus.textContent = 'Hanya kemenangan Pemain 1 yang masuk Leaderboard Global.';
+        return;
+      }
+
       try {
         if (typeof window.ensureAuth === 'function' && typeof window.recordWin === 'function') {
           const user = await window.ensureAuth();
