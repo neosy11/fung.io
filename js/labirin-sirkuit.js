@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', () => {
       fact: 'Dalam rangkaian paralel, setiap kipas punya jalurnya sendiri sehingga satu kipas mati tidak langsung mematikan kipas lain.',
       grid: [
         ['empty', 'tgt:2', 'empty', 'empty'],
-        ['src:1', 'T:0', 'I:1', 'tgt:3'],
+        ['src:1', 'X:0', 'I:1', 'tgt:3'],
         ['empty', 'I:0', 'empty', 'empty'],
         ['empty', 'tgt:0', 'empty', 'empty']
       ]
