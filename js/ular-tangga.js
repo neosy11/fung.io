@@ -44,7 +44,15 @@
     const winPlayAgainBtn = document.getElementById('winPlayAgainBtn');
     const winSetupBtn = document.getElementById('winSetupBtn');
 
+    const eventPop = document.getElementById('eventPop');
+    const turnHint = document.getElementById('turnHint');
+    const resumeBtn = document.getElementById('resumeBtn');
+    const startLabel = startGameBtn;
+
     // Konstanta
+    const SETUP_KEY = 'fung_ut_setup_v1';
+    const BOT_NAMES = ['Bot Robi', 'Bot Sari', 'Bot Dino'];
+    const BOT_ACCURACY = { easy: 0.35, normal: 0.6, hard: 0.85 };
     const PLAYER_COLORS = ['#ff5c35', '#3b82f6', '#10b981', '#f59e0b'];
     const LOCAL_LB_KEY = 'fung_ut_local_lb_v1';
 
@@ -207,6 +215,12 @@
     let sfxEnabled = true;
     let audioCtx = null;
     let pendingQuizDone = null;
+    let opponent = 'bot';
+    let botLevel = 'normal';
+    let speed = 'normal';
+    let matchId = 0;      // berubah tiap game baru, untuk membatalkan giliran lama
+    let paused = false;   // true saat menu pengaturan terbuka
+    let popTimer = null;
 
     // Sound FX sederhana (mandiri, tidak bergantung API eksternal)
     function beep(freq = 440, dur = 0.08, type = 'triangle', gainVal = 0.08) {
@@ -233,6 +247,81 @@
 
     function sleep(ms) {
       return new Promise((r) => setTimeout(r, ms));
+    }
+
+    // Jeda yang menghormati kecepatan & pause. false = game sudah diganti.
+    async function wait(ms, id) {
+      await sleep(speed === 'fast' ? ms * 0.45 : ms);
+      while (paused && id === matchId) await sleep(120);
+      return id === matchId;
+    }
+
+    function showPop(text) {
+      if (!eventPop) return;
+      eventPop.textContent = text;
+      eventPop.classList.add('show');
+      clearTimeout(popTimer);
+      popTimer = setTimeout(() => eventPop.classList.remove('show'), speed === 'fast' ? 700 : 1300);
+    }
+
+    // Aktifkan tombol sesuai siapa yang sedang giliran; bot jalan otomatis
+    function prepareTurn() {
+      const p = players[currentTurn];
+      if (!p || gameOver) return;
+      isBusy = false;
+      if (rollBtn) {
+        rollBtn.disabled = p.isBot;
+        rollBtn.textContent = p.isBot ? `${p.name} berpikir…` : 'Lempar Dadu';
+      }
+      if (turnHint) {
+        const need = 100 - p.pos;
+        turnHint.textContent = need <= 6
+          ? `Butuh angka ${need} untuk pas di petak 100`
+          : 'Klik dadu atau tekan Spasi';
+      }
+      if (p.isBot) {
+        const id = matchId;
+        wait(850, id).then((ok) => { if (ok) rollDice(true); });
+      }
+    }
+
+    function saveSetup() {
+      try {
+        localStorage.setItem(SETUP_KEY, JSON.stringify({ opponent, botLevel, speed, selectedCount, boardMode, savedNames }));
+      } catch (_) {}
+    }
+
+    function loadSetup() {
+      try {
+        const d = JSON.parse(localStorage.getItem(SETUP_KEY)) || {};
+        if (['bot', 'friend'].includes(d.opponent)) opponent = d.opponent;
+        if (BOT_ACCURACY[d.botLevel]) botLevel = d.botLevel;
+        if (['normal', 'fast'].includes(d.speed)) speed = d.speed;
+        if ([2, 3, 4].includes(d.selectedCount)) selectedCount = d.selectedCount;
+        if (['classic', 'random'].includes(d.boardMode)) boardMode = d.boardMode;
+        if (Array.isArray(d.savedNames)) d.savedNames.slice(0, 4).forEach((n, i) => { savedNames[i] = String(n); });
+      } catch (_) {}
+    }
+
+    function syncSetupButtons() {
+      const mark = (sel, key, val) =>
+        document.querySelectorAll(sel).forEach((b) => b.classList.toggle('active', b.dataset[key] === String(val)));
+      mark('.seg-opp', 'opp', opponent);
+      mark('.seg-level', 'level', botLevel);
+      mark('.seg-speed', 'speed', speed);
+      mark('.seg-count', 'count', selectedCount);
+      mark('.seg-mode', 'mode', boardMode);
+      document.getElementById('levelField')?.classList.toggle('hidden', opponent !== 'bot');
+    }
+
+    function openSetup() {
+      paused = true;
+      const running = gameStarted && !gameOver;
+      resumeBtn?.classList.toggle('hidden', !running);
+      if (startLabel) startLabel.textContent = running ? 'Mulai Game Baru' : 'Mulai Game';
+      syncSetupButtons();
+      renderPlayerInputs();
+      setupBackdrop?.classList.add('show');
     }
 
     function setDice(val) {
@@ -351,6 +440,15 @@
           boardGrid.appendChild(cell);
         }
       }
+
+      Object.entries(ladders).forEach(([from, to]) => {
+        const el = boardGrid.querySelector(`[data-num="${from}"]`);
+        if (el) el.title = `Tangga: naik ke petak ${to}`;
+      });
+      Object.entries(snakes).forEach(([from, to]) => {
+        const el = boardGrid.querySelector(`[data-num="${from}"]`);
+        if (el) el.title = `Ular: turun ke petak ${to}`;
+      });
 
       drawOverlaySVG();
     }
@@ -476,7 +574,7 @@
           el.className = 'ut-pawn';
           el.style.background = p.color;
           el.dataset.idx = String(i);
-          el.textContent = p.name.charAt(0).toUpperCase();
+          el.textContent = p.isBot ? '🤖' : (/^Pemain \d$/.test(p.name) ? String(p.id) : p.name.charAt(0).toUpperCase());
           pawnLayer.appendChild(el);
         });
       }
@@ -516,7 +614,8 @@
             <span class="ut-player-chip" style="background:${p.color};"></span>
             <span class="ut-player-name">${escapeHtml(p.name)}</span>
           </div>
-          <span class="ut-player-meta">P${p.pos} | Kuis ${p.quizCorrect}</span>
+          <span class="ut-player-meta">Petak ${p.pos} · Kuis ${p.quizCorrect}</span>
+          <span class="ut-progress"><i style="width:${p.pos}%;background:${p.color};"></i></span>
         </div>
       `).join('');
     }
@@ -544,7 +643,8 @@
       });
 
       playerInputs.innerHTML = '';
-      for (let i = 0; i < selectedCount; i++) {
+      const humans = opponent === 'bot' ? 1 : selectedCount;
+      for (let i = 0; i < humans; i++) {
         const row = document.createElement('div');
         row.className = 'ut-input-row';
 
@@ -562,6 +662,12 @@
         row.appendChild(colorBox);
         row.appendChild(input);
         playerInputs.appendChild(row);
+      }
+      if (opponent === 'bot') {
+        const note = document.createElement('p');
+        note.className = 'ut-muted';
+        note.textContent = `Lawanmu: ${BOT_NAMES.slice(0, selectedCount - 1).join(', ')}`;
+        playerInputs.appendChild(note);
       }
     }
 
@@ -585,7 +691,11 @@
         return;
       }
 
-      const item = drawQuestion();
+      const raw = drawQuestion();
+      // Acak urutan pilihan supaya jawaban tidak gampang ditebak
+      const order = raw.opts.map((_, i) => i).sort(() => Math.random() - 0.5);
+      const item = { q: raw.q, exp: raw.exp, opts: order.map((i) => raw.opts[i]), ans: order.indexOf(raw.ans) };
+      const id = matchId;
       quizQuestion.textContent = item.q;
       quizOptions.innerHTML = '';
       quizFeedback.className = 'ut-quiz-feedback hidden';
@@ -598,8 +708,8 @@
         btn.type = 'button';
         btn.className = 'ut-opt-btn';
         btn.textContent = `${String.fromCharCode(65 + idx)}. ${optText}`;
-        btn.addEventListener('click', () => {
-          if (answered) return;
+        btn.addEventListener('click', (e) => {
+          if (answered || (player.isBot && e.isTrusted)) return;
           answered = true;
           const isCorrect = idx === item.ans;
 
@@ -624,13 +734,27 @@
             beep(220, 0.16, 'sawtooth', 0.08);
           }
 
-          quizContinueBtn.classList.remove('hidden');
+          if (player.isBot) {
+            wait(1700, id).then((ok) => { if (ok) quizContinueBtn.click(); });
+          } else {
+            quizContinueBtn.classList.remove('hidden');
+            quizContinueBtn.focus();
+          }
         });
         quizOptions.appendChild(btn);
       });
 
       pendingQuizDone = onDone;
+      const badge = document.getElementById('quizBadge');
+      if (badge) badge.textContent = player.isBot ? `🤖 ${player.name} sedang menjawab…` : `PETAK TWIST · ${player.name}`;
       quizBackdrop.classList.add('show');
+
+      if (player.isBot) {
+        const right = Math.random() < BOT_ACCURACY[botLevel];
+        const wrong = item.opts.map((_, i) => i).filter((i) => i !== item.ans);
+        const pick = right ? item.ans : wrong[Math.floor(Math.random() * wrong.length)];
+        wait(1400, id).then((ok) => { if (ok) quizOptions.children[pick]?.click(); });
+      }
     }
 
     quizContinueBtn?.addEventListener('click', () => {
@@ -688,13 +812,16 @@
 
       addLog(`${player.name} mencapai petak 100 dan menang (${finalScore} pts).`);
       setStatus(`${player.name} menang dengan skor ${finalScore} pts.`);
-      saveLocalLB(player.name, finalScore);
+      if (!player.isBot) saveLocalLB(player.name, finalScore);
+      if (rollBtn) rollBtn.textContent = 'Permainan Selesai'; if (turnHint) turnHint.textContent = 'Tekan Main Lagi untuk mengulang';
+      renderPawns();
+      renderPlayersList();
 
       beep(523, 0.1, 'triangle', 0.1);
       setTimeout(() => beep(659, 0.1, 'triangle', 0.1), 110);
       setTimeout(() => beep(784, 0.22, 'triangle', 0.11), 220);
 
-      if (winTitle) winTitle.textContent = player.name;
+      if (winTitle) winTitle.textContent = player.isBot ? `${player.name} menang 🤖` : `${player.name} menang! 🎉`;
       if (winScoreVal) winScoreVal.textContent = `${finalScore} pts`;
       if (winStats) {
         winStats.innerHTML = `
@@ -706,6 +833,11 @@
       }
       if (winSyncStatus) winSyncStatus.textContent = 'Memeriksa akun untuk Leaderboard Global...';
       winBackdrop?.classList.add('show');
+
+      if (player.isBot) {
+        if (winSyncStatus) winSyncStatus.textContent = 'Kali ini bot yang menang. Coba lagi!';
+        return;
+      }
 
       // Skor online hanya untuk Pemain 1 (pemilik akun di perangkat ini)
       if (player !== players[0]) {
@@ -740,11 +872,19 @@
         });
       }
 
+      saveSetup();
+      matchId++;
+      paused = false;
+      quizContinueBtn?.classList.add('hidden');
+      eventPop?.classList.remove('show');
+
       players = [];
       for (let i = 0; i < selectedCount; i++) {
+        const isBot = opponent === 'bot' && i > 0;
         players.push({
           id: i + 1,
-          name: (savedNames[i] || `Pemain ${i + 1}`).trim(),
+          isBot,
+          name: isBot ? BOT_NAMES[i - 1] : (savedNames[i] || `Pemain ${i + 1}`).trim(),
           color: PLAYER_COLORS[i],
           pos: 1,
           turns: 0,
@@ -769,7 +909,6 @@
       winBackdrop?.classList.remove('show');
 
       if (gameLog) gameLog.innerHTML = '';
-      if (rollBtn) rollBtn.disabled = false;
       setDice(6);
       pawnLayer.innerHTML = '';
       renderPawns();
@@ -778,6 +917,7 @@
       setStatus(`Giliran ${players[0].name}. Tekan Lempar Dadu.`);
       addLog(`Permainan dimulai (${selectedCount} pemain, papan ${boardMode === 'random' ? 'acak' : 'klasik'}).`);
       beep(520, 0.08, 'triangle', 0.08);
+      prepareTurn();
     }
 
     function finishTurn(bonusTurn) {
@@ -793,12 +933,14 @@
       renderPawns();
       renderPlayersList();
       updateTurnBanner();
-      isBusy = false;
-      if (rollBtn) rollBtn.disabled = false;
+      prepareTurn();
     }
 
-    async function rollDice() {
-      if (!gameStarted || isBusy || gameOver) return;
+    async function rollDice(byBot = false) {
+      if (!gameStarted || isBusy || gameOver || paused) return;
+      // Manusia tidak bisa melempar di giliran bot
+      if (players[currentTurn].isBot && byBot !== true) return;
+      const id = matchId;
       isBusy = true;
       if (rollBtn) rollBtn.disabled = true;
 
@@ -812,7 +954,7 @@
         finalRoll = Math.floor(Math.random() * 6) + 1;
         setDice(finalRoll);
         beep(280 + i * 35, 0.04, 'square', 0.04);
-        await sleep(65);
+        if (!(await wait(65, id))) return;
       }
       diceFace?.classList.remove('rolling');
 
@@ -842,13 +984,15 @@
         addLog(`${p.name} melewati 100 dan memantul mundur ke P${sim}.`);
       }
 
+      if (bonusTurn) showPop('🎲 Angka 6! Lempar lagi');
+
       // Animasi lompat per petak
       for (const stepPos of path) {
         p.pos = stepPos;
         renderPawns(currentTurn);
         updateTurnBanner();
         beep(440, 0.045, 'triangle', 0.05);
-        await sleep(155);
+        if (!(await wait(155, id))) return;
       }
       renderPawns();
 
@@ -856,25 +1000,27 @@
       if (ladders[p.pos]) {
         const dest = ladders[p.pos];
         p.ladders++;
+        showPop(`🪜 Naik tangga ke ${dest}!`);
         addLog(`${p.name} naik tangga dari P${p.pos} ke P${dest}.`);
         setStatus(`${p.name} naik tangga ke P${dest}!`);
-        await sleep(220);
+        if (!(await wait(220, id))) return;
         p.pos = dest;
         renderPawns();
         updateTurnBanner();
         beep(720, 0.14, 'triangle', 0.09);
-        await sleep(260);
+        if (!(await wait(260, id))) return;
       } else if (snakes[p.pos]) {
         const dest = snakes[p.pos];
         p.snakes++;
+        showPop(`🐍 Kena ular, turun ke ${dest}`);
         addLog(`${p.name} turun ular dari P${p.pos} ke P${dest}.`);
         setStatus(`${p.name} tergelincir ular ke P${dest}.`);
-        await sleep(220);
+        if (!(await wait(220, id))) return;
         p.pos = dest;
         renderPawns();
         updateTurnBanner();
         beep(210, 0.18, 'sawtooth', 0.08);
-        await sleep(260);
+        if (!(await wait(260, id))) return;
       }
 
       // Cek Menang
@@ -886,6 +1032,8 @@
       // Cek Petak Twist
       if (TWIST_TILES.includes(p.pos)) {
         renderPlayersList();
+        showPop('❓ Petak kuis!');
+        if (!(await wait(600, id))) return;
         openQuiz(p, () => {
           if (p.pos === 100) handleWin(p);
           else finishTurn(bonusTurn);
@@ -902,6 +1050,7 @@
         selectedCount = Number(btn.dataset.count);
         document.querySelectorAll('.seg-count').forEach((b) => b.classList.toggle('active', b === btn));
         renderPlayerInputs();
+        saveSetup();
         beep(480, 0.05, 'triangle', 0.05);
       });
     });
@@ -914,33 +1063,61 @@
       });
     });
 
-    startGameBtn?.addEventListener('click', startMatch);
+    const bindSeg = (sel, apply) => {
+      document.querySelectorAll(sel).forEach((btn) => {
+        btn.addEventListener('click', () => {
+          apply(btn.dataset);
+          syncSetupButtons();
+          renderPlayerInputs();
+          beep(480, 0.05, 'triangle', 0.05);
+        });
+      });
+    };
+    bindSeg('.seg-opp', (d) => { opponent = d.opp; });
+    bindSeg('.seg-level', (d) => { botLevel = d.level; });
+    bindSeg('.seg-speed', (d) => { speed = d.speed; });
 
-    btnOpenSetup?.addEventListener('click', () => {
-      if (isBusy) return;
-      renderPlayerInputs();
-      setupBackdrop?.classList.add('show');
+    startGameBtn?.addEventListener('click', startMatch);
+    resumeBtn?.addEventListener('click', () => {
+      setupBackdrop?.classList.remove('show');
+      paused = false;
     });
+    diceFace?.addEventListener('click', () => rollDice());
+
+    btnOpenSetup?.addEventListener('click', openSetup);
 
     btnRestart?.addEventListener('click', () => {
-      if (isBusy) return;
+      const running = gameStarted && !gameOver && players.some((p) => p.turns > 0);
+      if (running && !window.confirm('Ulang permainan dari awal?')) return;
       startMatch();
     });
 
     winPlayAgainBtn?.addEventListener('click', startMatch);
     winSetupBtn?.addEventListener('click', () => {
       winBackdrop?.classList.remove('show');
-      renderPlayerInputs();
-      setupBackdrop?.classList.add('show');
+      openSetup();
     });
 
-    rollBtn?.addEventListener('click', rollDice);
+    rollBtn?.addEventListener('click', () => rollDice());
 
-    btnSfx?.addEventListener('click', () => {
-      sfxEnabled = !sfxEnabled;
-      btnSfx.classList.toggle('muted', !sfxEnabled);
+    function applySfx() {
+      btnSfx?.classList.toggle('muted', !sfxEnabled);
       sfxIconOn?.classList.toggle('hidden', !sfxEnabled);
       sfxIconOff?.classList.toggle('hidden', sfxEnabled);
+    }
+    btnSfx?.addEventListener('click', () => {
+      sfxEnabled = window.FungAudio ? !window.FungAudio.toggleMute() : !sfxEnabled;
+      applySfx();
+    });
+
+    // Tombol 1-4 / A-D untuk menjawab kuis
+    document.addEventListener('keydown', (e) => {
+      if (!quizBackdrop?.classList.contains('show') || players[currentTurn]?.isBot) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const i = ['1', '2', '3', '4'].indexOf(e.key);
+      const j = ['a', 'b', 'c', 'd'].indexOf(e.key.toLowerCase());
+      const idx = i >= 0 ? i : j;
+      if (idx >= 0) quizOptions?.children[idx]?.click();
     });
 
     // Pintasan Spasi untuk melempar dadu
@@ -958,6 +1135,10 @@
     });
 
     // Inisialisasi awal
+    loadSetup();
+    syncSetupButtons();
+    sfxEnabled = !window.FungAudio?.isMuted();
+    applySfx();
     renderPlayerInputs();
     applyBoardLayout();
     buildBoard();
