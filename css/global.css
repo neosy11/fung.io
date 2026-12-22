@@ -452,3 +452,25 @@ h1, h2, h3, .brand-text {
   margin-bottom: 14px;
   display: block;
 }
+.auth-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 2.5px solid var(--hub-ink, #18181b);
+  background: #faf6ee;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  outline: none;
+}
+.lb-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--hub-ink, #18181b);
+  background: #faf6ee;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
