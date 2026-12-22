@@ -1,0 +1,86 @@
+/* Layar pertarungan + efek */
+#screen-battle { max-width: 1280px; padding: var(--s4); }
+#screen-battle.is-active { display: grid; grid-template-columns: minmax(300px, 2fr) 3fr; gap: var(--s4); height: calc(100dvh - var(--hud-h)); }
+
+/* Arena */
+.arena { display: flex; flex-direction: column; gap: var(--s3); min-height: 0; overflow-y: auto; }
+.enemy { display: grid; gap: var(--s2); }
+.enemy-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
+.phase { color: var(--gold); }
+.enemy-art { position: relative; flex: 1; min-height: 160px; display: grid; place-items: center; }
+.enemy-art svg { width: 100%; height: 100%; max-height: 300px; }
+.combo { position: absolute; right: var(--s3); top: var(--s3); font: 700 2rem var(--font-display); color: var(--gold); }
+
+.timer { height: 6px; background: var(--line); }
+.timer i { display: block; height: 100%; width: var(--value, 100%); background: var(--text); }
+.timer.is-crit i { background: var(--gold); }
+.timer.is-danger i { background: var(--vermilion); }
+.timer-row { display: flex; justify-content: space-between; font: 600 1rem var(--font-display); font-variant-numeric: tabular-nums; }
+
+.hero { display: grid; gap: var(--s2); }
+
+/* Skill */
+.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.skill { display: grid; justify-items: center; gap: 2px; min-height: 64px; padding: var(--s2); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); font-weight: 700; font-size: .8rem; text-align: center; }
+.skill:hover:not(:disabled) { border-color: var(--teal-bright); background: var(--surface-2); }
+.skill small { font-weight: 500; color: var(--teal-bright); }
+.skill kbd { font: 600 .7rem var(--font-display); color: var(--text-muted); }
+
+/* Panel kertas */
+.dossier { display: flex; flex-direction: column; min-height: 0; background: var(--paper); color: var(--ink); border-radius: var(--radius); }
+.dossier-head { display: flex; justify-content: space-between; gap: var(--s2); padding: var(--s3) var(--s5); border-bottom: 1px solid var(--paper-line); }
+.dossier-head .label { color: var(--ink-muted); }
+.dossier-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: var(--s5); }
+.tabs { display: none; }
+
+.passage { font: 400 1.07rem/1.75 var(--font-read); max-width: 68ch; white-space: pre-line; padding-bottom: var(--s4); margin-bottom: var(--s4); border-bottom: 1px solid var(--paper-line); }
+.passage mark { background: rgba(200, 155, 60, .42); color: inherit; box-shadow: 0 2px 0 var(--gold); }
+.question { font: 600 1.12rem/1.6 var(--font-read); margin-bottom: var(--s4); white-space: pre-line; }
+.hint { margin-bottom: var(--s4); padding: var(--s3); border: 1px solid var(--teal); border-left-width: 5px; background: rgba(43, 122, 120, .1); }
+
+.options { list-style: none; display: grid; gap: var(--s2); }
+.option { display: grid; grid-template-columns: 32px 1fr; gap: var(--s3); align-items: start; width: 100%; min-height: var(--tap); padding: var(--s3); text-align: left; background: transparent; color: var(--ink); border: 1px solid var(--paper-line); border-radius: var(--radius); }
+.option:hover:not(:disabled) { background: var(--paper-2); border-color: var(--ink); }
+.option b { display: grid; place-items: center; height: 28px; border: 1px solid var(--ink); font: 700 1rem var(--font-display); }
+.option.is-cut { opacity: .35; text-decoration: line-through; }
+.option.is-correct { background: rgba(43, 122, 120, .2); border-color: var(--teal); }
+.option.is-wrong { background: rgba(217, 74, 43, .18); border-color: var(--vermilion); }
+.option.is-correct:disabled, .option.is-wrong:disabled { opacity: 1; }
+.verdict { margin-top: var(--s4); display: grid; gap: var(--s3); justify-items: start; }
+
+/* Efek "game feel" (kelas ditambahkan JS) */
+.shake { animation: shake .3s linear; }
+@keyframes shake { 20%, 60% { transform: translateX(-7px); } 40%, 80% { transform: translateX(7px); } }
+.damage { position: absolute; left: 50%; top: 45%; font: 700 2.6rem var(--font-display); color: var(--text); text-shadow: 2px 2px 0 #000; pointer-events: none; animation: float .9s ease-out forwards; }
+.damage.is-crit { color: var(--gold); font-size: 3.6rem; }
+.damage.is-counter { color: var(--vermilion); }
+@keyframes float { from { transform: translate(-50%, 0); opacity: 1; } to { transform: translate(-50%, -80px); opacity: 0; } }
+.phase-shift { animation: phase .9s ease; }
+@keyframes phase { 40% { filter: brightness(2.2) sepia(1); transform: scale(1.08); } }
+
+/* Tablet & HP: susun vertikal */
+@media (max-width: 959px) {
+  #screen-battle.is-active { grid-template-columns: 1fr; height: auto; }
+  .arena { overflow: visible; }
+  .dossier-scroll { overflow: visible; }
+}
+
+@media (max-width: 767px) {
+  #screen-battle { padding: 0 0 148px; }
+  #screen-battle.is-active { gap: 0; }
+  .arena { display: contents; }
+  .enemy { position: sticky; top: var(--hud-h); z-index: 10; padding: var(--s2) var(--s3); background: var(--bg); border-bottom: 1px solid var(--line); }
+  .enemy h2 { font-size: 1.15rem; }
+  .enemy-art { min-height: 110px; max-height: 130px; margin: var(--s2) var(--s3); }
+  .enemy-art svg { max-height: 120px; }
+  .hero { padding: var(--s2) var(--s3); }
+  .dossier { order: 2; margin: var(--s2) 0 0; border-radius: 0; }
+  .dossier-head, .dossier-scroll { padding-left: var(--s4); padding-right: var(--s4); }
+  .skills { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; padding: var(--s2) var(--s3) calc(var(--s2) + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line-strong); }
+  .skill kbd { display: none; }
+  .tabs:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; }
+  .tabs button { min-height: var(--tap); background: var(--paper-2); color: var(--ink); border: 0; border-bottom: 3px solid transparent; font-weight: 700; }
+  .tabs button[aria-selected="true"] { background: var(--paper); border-bottom-color: var(--vermilion); }
+  .dossier[data-tab="passage"] .question-area { display: none; }
+  .dossier[data-tab="question"] .passage { display: none; }
+}

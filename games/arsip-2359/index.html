@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141619">
+  <title>ARSIP 23:59 — fung.io</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Plus+Jakarta+Sans:wght@500;700&family=Source+Serif+4:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/screens.css">
+  <link rel="stylesheet" href="css/battle.css">
+</head>
+<body>
+  <!-- Sprite ikon -->
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6l2 2 2-2h6v15h-6l-2 2-2-2H4zM12 6v15"/></symbol>
+    <symbol id="i-radar" viewBox="0 0 24 24"><path d="M12 3l9 6.5-3.5 10.5h-11L3 9.500zM12 8l4 3-1.500 5h-5L8 11z"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l5 6M22 9l-5 6"/></symbol>
+    <symbol id="i-sight" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><path d="M12 9l3 3-3 3-3-3z"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></symbol>
+    <symbol id="i-retreat" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4 12h11a5 5 0 000-10"/></symbol>
+    <symbol id="i-fight" viewBox="0 0 24 24"><path d="M4 4l12 12M20 4L8 16M5 15l4 4M15 19l4-4M6 18l-3 3M18 18l3 3"/></symbol>
+    <symbol id="i-rest" viewBox="0 0 24 24"><path d="M12 3c5 5 6 8 4 11a5 5 0 01-8 0c-1-2-1-4 1-6 0 2 1 3 2 3 1-2 1-5 1-8zM5 21h14"/></symbol>
+    <symbol id="i-boss" viewBox="0 0 24 24"><path d="M4 8l4 3 4-7 4 7 4-3-2 11H6z"/></symbol>
+  </svg>
+
+  <header class="hud">
+    <a class="btn btn-icon" href="../../index.html" aria-label="Kembali ke fung.io"><svg class="icon"><use href="#i-back"/></svg></a>
+    <span class="hud-brand">ARSIP <b>23:59</b></span>
+    <nav class="actions" id="hudNav" aria-label="Menu game" hidden>
+      <button class="btn" type="button" data-nav="map" aria-label="Peta"><svg class="icon"><use href="#i-map"/></svg><span class="btn-text">Peta</span></button>
+      <button class="btn" type="button" data-nav="bestiary" aria-label="Arsip Anomali"><svg class="icon"><use href="#i-book"/></svg><span class="btn-text">Anomali</span></button>
+      <button class="btn" type="button" data-nav="profile" aria-label="Profil"><svg class="icon"><use href="#i-radar"/></svg><span class="btn-text">Profil</span></button>
+    </nav>
+    <button class="btn btn-icon" type="button" id="btnMute" aria-label="Matikan suara" aria-pressed="false"><svg class="icon"><use href="#i-sound"/></svg></button>
+  </header>
+
+  <main>
+    <!-- 1. Judul & onboarding -->
+    <section class="screen is-active" id="screen-title">
+      <form class="title-wrap" id="onboardForm">
+        <div>
+          <p class="label">Sektor 01 · Perpustakaan Tengah Malam</p>
+          <h1>ARSIP <b>23:59</b></h1>
+          <p class="muted">Satu menit sebelum ganti hari, perpustakaan menarikmu masuk. Yang menunggu di sana: semua soal yang bikin kamu panik.</p>
+        </div>
+        <label class="field">
+          <span class="label">Nama panggilan</span>
+          <input id="inputName" name="nickname" maxlength="16" required autocomplete="nickname" placeholder="Misalnya: Raka">
+        </label>
+        <fieldset class="choice-group">
+          <legend class="label">Pilih build</legend>
+          <label class="choice"><input type="radio" name="build" value="analis" checked><span><strong>Analis</strong><small>Kuat di logika dan kuantitatif.</small></span></label>
+          <label class="choice"><input type="radio" name="build" value="pembaca"><span><strong>Pembaca</strong><small>Tahan lama di teks panjang.</small></span></label>
+          <label class="choice"><input type="radio" name="build" value="taktik"><span><strong>Ahli Taktik</strong><small>Lebih lihai pakai skill.</small></span></label>
+        </fieldset>
+        <fieldset class="choice-group">
+          <legend class="label">Mode</legend>
+          <label class="choice"><input type="radio" name="mode" value="ujian" checked><span><strong>Ujian</strong><small>Cepat dan benar dapat Critical. Telat kena serang.</small></span></label>
+          <label class="choice"><input type="radio" name="mode" value="latihan"><span><strong>Latihan</strong><small>Waktu cuma dicatat. Musuh tidak menyerang.</small></span></label>
+        </fieldset>
+        <button class="btn btn-primary" type="submit">Masuk ke Arsip</button>
+      </form>
+    </section>
+
+    <!-- 2. Peta -->
+    <section class="screen" id="screen-map">
+      <div class="screen-head">
+        <div><p class="label">Sektor 01</p><h2>Perpustakaan Tengah Malam</h2></div>
+        <label class="actions"><input type="checkbox" id="togglePractice"> Mode Latihan</label>
+      </div>
+      <ol class="map" id="mapNodes"></ol>
+    </section>
+
+    <!-- 3. Pertarungan -->
+    <section class="screen" id="screen-battle" aria-label="Pertarungan">
+      <div class="arena">
+        <div class="enemy">
+          <div class="enemy-head"><h2 id="enemyName">Anomali</h2><span class="label phase" id="enemyPhase" hidden>Fase 1/3</span></div>
+          <div class="meter"><span class="label">HP</span><span class="meter-track"><i class="meter-fill" id="enemyHpFill"></i></span><span class="meter-num" id="enemyHpNum"></span></div>
+          <div class="timer" id="timerBar"><i></i></div>
+          <div class="timer-row"><span id="timerText">00:00</span><span class="muted" id="timerNote"></span></div>
+        </div>
+        <div class="enemy-art" id="enemyArt"><span class="combo" id="comboText"></span></div>
+        <div class="hero">
+          <div class="meter"><span class="label">HP</span><span class="meter-track"><i class="meter-fill" id="heroHpFill"></i></span><span class="meter-num" id="heroHpNum"></span></div>
+          <div class="meter meter-mp"><span class="label">MP</span><span class="meter-track"><i class="meter-fill" id="heroMpFill"></i></span><span class="meter-num" id="heroMpNum"></span></div>
+          <div class="meter meter-burst"><span class="label">Burst</span><span class="meter-track"><i class="meter-fill" id="burstFill" style="--value:0%"></i></span><span class="meter-num" id="multiplierNum">1.0x</span></div>
+        </div>
+        <div class="skills">
+          <button class="skill" type="button" data-skill="sight"><svg class="icon"><use href="#i-sight"/></svg>True Sight<small data-cost></small><kbd>Q</kbd></button>
+          <button class="skill" type="button" data-skill="scan"><svg class="icon"><use href="#i-scan"/></svg>Scan<small data-cost></small><kbd>W</kbd></button>
+          <button class="skill" type="button" data-skill="retreat"><svg class="icon"><use href="#i-retreat"/></svg>Retreat<small data-cost></small><kbd>E</kbd></button>
+        </div>
+      </div>
+
+      <article class="dossier" id="dossier" data-tab="question">
+        <div class="dossier-head"><span class="label" id="questionMeta"></span><span class="label" id="questionCount"></span></div>
+        <div class="tabs" id="dossierTabs" role="tablist" hidden>
+          <button type="button" role="tab" data-tab="passage" aria-selected="false">Bacaan</button>
+          <button type="button" role="tab" data-tab="question" aria-selected="true">Soal</button>
+        </div>
+        <div class="dossier-scroll">
+          <div class="passage" id="passage" hidden></div>
+          <div class="question-area">
+            <p class="question" id="questionText"></p>
+            <p class="hint" id="scanHint" hidden></p>
+            <ol class="options" id="options"></ol>
+            <div class="verdict" id="verdict" aria-live="polite" hidden>
+              <p id="verdictText"></p>
+              <button class="btn btn-primary" type="button" id="btnNext">Lanjut (Enter)</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 4. Log pertarungan -->
+    <section class="screen" id="screen-log">
+      <div class="screen-head"><div><p class="label" id="logResult"></p><h2>Log Pertarungan</h2></div><button class="btn btn-primary" type="button" data-nav="map">Kembali ke Peta</button></div>
+      <div class="stats">
+        <div class="panel stat"><span class="label">Akurasi</span><strong id="statAccuracy">0%</strong></div>
+        <div class="panel stat"><span class="label">Rata-rata waktu</span><strong id="statTime">0d</strong></div>
+        <div class="panel stat is-gold"><span class="label">Critical</span><strong id="statCrit">0</strong></div>
+        <div class="panel stat is-gold"><span class="label">Max combo</span><strong id="statCombo">0</strong></div>
+      </div>
+      <div class="cards" id="logList"></div>
+    </section>
+
+    <!-- 5. Arsip Anomali -->
+    <section class="screen" id="screen-bestiary">
+      <div class="screen-head"><div><p class="label" id="bestiaryCount"></p><h2>Arsip Anomali</h2></div></div>
+      <p class="empty" id="bestiaryEmpty">Belum ada anomali tersegel. Soal yang salah atau kamu lewati akan muncul di sini.</p>
+      <div class="cards" id="bestiaryList"></div>
+    </section>
+
+    <!-- 6. Profil -->
+    <section class="screen" id="screen-profile">
+      <div class="screen-head"><div><p class="label" id="profileBuild"></p><h2 id="profileName">Profil</h2></div><button class="btn" type="button" id="btnReset">Hapus progres</button></div>
+      <div class="profile-grid">
+        <div class="panel"><p class="label">Peta penguasaan subtes</p><svg class="radar" id="radarChart" viewBox="-26 0 372 320" role="img" aria-label="Radar penguasaan subtes"></svg></div>
+        <div class="panel">
+          <div class="attr"><span>ATK · Penalaran Cepat</span><strong id="attrAtk">–</strong></div>
+          <div class="attr"><span>FOCUS · Stamina Literasi</span><strong id="attrFocus">–</strong></div>
+          <div class="attr"><span>DEF · Ketelitian</span><strong id="attrDef">–</strong></div>
+          <p class="muted" id="weakTip"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="checkpointDialog">
+    <form method="dialog" class="stack">
+      <div><p class="label">Checkpoint</p><h2>Istirahat sebentar</h2><p class="muted">HP dan MP pulih penuh. Kamu boleh ganti build.</p></div>
+      <fieldset class="choice-group" id="checkpointBuilds"><legend class="label">Build</legend></fieldset>
+      <button class="btn btn-primary" value="ok">Lanjutkan</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

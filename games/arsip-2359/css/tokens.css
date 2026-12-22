@@ -1,0 +1,40 @@
+/* ARSIP 23:59 — Nocturnal Tactical Dossier: design tokens */
+:root {
+  /* Arena & navigasi */
+  --bg: #141619;
+  --surface: #1d2126;
+  --surface-2: #252a31;
+  --line: #363d46;
+  --line-strong: #59636f;
+  --text: #e8e6e1;
+  --text-muted: #a3a8af;
+
+  /* Kertas arsip */
+  --paper: #f4f0e8;
+  --paper-2: #e9e3d6;
+  --paper-line: #c9c0ae;
+  --ink: #1a1a1a;
+  --ink-muted: #55514a;
+
+  /* Aksen */
+  --vermilion: #d94a2b;   /* aksi kritis / bahaya */
+  --teal: #2b7a78;        /* MP / Scan / pulih */
+  --teal-bright: #6cbcb8; /* teks teal di latar gelap */
+  --gold: #c89b3c;        /* combo / critical */
+
+  /* Tipografi */
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-read: "Source Serif 4", Georgia, serif;
+  --font-ui: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Skala */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 40px;
+  --radius: 4px;
+  --tap: 48px;
+  --hud-h: 56px;
+}

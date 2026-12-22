@@ -1,0 +1,85 @@
+/* HUD, layar judul, peta, checkpoint, log, bestiary, profil */
+.hud {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  height: var(--hud-h);
+  padding: 0 var(--s4);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.hud-brand { font: 700 1.3rem var(--font-display); margin-right: auto; white-space: nowrap; }
+.hud-brand b { color: var(--vermilion); }
+.hud .btn { min-height: 40px; padding: 0 var(--s3); }
+
+.screen { display: none; width: 100%; max-width: 1040px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s6); }
+.screen.is-active { display: block; }
+.screen-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s5); padding-bottom: var(--s3); border-bottom: 1px solid var(--line); }
+
+/* Judul / onboarding */
+.title-wrap { max-width: 680px; margin: 0 auto; display: grid; gap: var(--s5); }
+.title-wrap h1 b { color: var(--vermilion); }
+.field input {
+  display: block;
+  width: 100%;
+  margin-top: var(--s2);
+  min-height: var(--tap);
+  padding: 0 var(--s3);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+/* Peta node: JS membuat <li class="node ..."> */
+.map { list-style: none; max-width: 520px; margin: 0 auto; }
+.node { position: relative; padding-bottom: var(--s5); }
+.node:not(:last-child)::after { content: ""; position: absolute; left: 25px; top: 52px; bottom: 0; border-left: 2px dashed var(--line-strong); }
+.node button { display: grid; grid-template-columns: 52px 1fr; gap: var(--s3); align-items: center; width: 100%; text-align: left; background: none; border: 0; }
+.node-mark { display: grid; place-items: center; width: 52px; height: 52px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+.node-name { display: block; font: 700 1.25rem var(--font-display); }
+.node.is-open .node-mark { border-color: var(--vermilion); box-shadow: 0 0 0 3px rgba(217, 74, 43, .28); }
+.node.is-done .node-mark { background: var(--teal); border-color: var(--teal); }
+.node.is-boss .node-mark { transform: rotate(45deg); border-color: var(--gold); }
+.node.is-boss .node-mark .icon { transform: rotate(-45deg); }
+
+/* Dialog (checkpoint & konfirmasi) */
+dialog { margin: auto; width: min(560px, 100% - 32px); max-height: 90vh; padding: var(--s5); background: var(--surface); color: var(--text); border: 1px solid var(--line-strong); border-radius: var(--radius); }
+dialog::backdrop { background: rgba(8, 9, 11, .8); }
+.stack { display: grid; gap: var(--s4); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+/* Log pertarungan */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s2); margin-bottom: var(--s5); }
+.stat strong { display: block; font: 700 2.2rem var(--font-display); font-variant-numeric: tabular-nums; }
+.stat.is-gold strong { color: var(--gold); }
+
+/* Kartu kertas: entri log & anomali tersegel */
+.cards { display: grid; gap: var(--s3); }
+.card { background: var(--paper); color: var(--ink); border-radius: var(--radius); padding: var(--s4); border-left: 6px solid var(--teal); }
+.card.is-wrong, .card.is-sealed { border-left-color: var(--vermilion); }
+.card .label { color: var(--ink-muted); }
+.card p { font-family: var(--font-read); margin-top: var(--s2); }
+.card .btn { margin-top: var(--s3); background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.card .btn:hover:not(:disabled) { background: #000; border-color: #000; }
+.empty { border: 1px dashed var(--line-strong); padding: var(--s5); text-align: center; color: var(--text-muted); }
+
+/* Profil */
+.profile-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: var(--s4); }
+.radar { width: 100%; max-width: 440px; margin: 0 auto; display: block; }
+.radar-grid { fill: none; stroke: var(--line); }
+.radar-area { fill: rgba(43, 122, 120, .35); stroke: var(--teal-bright); stroke-width: 2; }
+.radar-label { fill: var(--text); font: 600 13px var(--font-display); }
+.attr { display: flex; justify-content: space-between; padding: var(--s3) 0; border-bottom: 1px solid var(--line); }
+.attr strong { font: 700 1.4rem var(--font-display); }
+
+@media (max-width: 767px) {
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .profile-grid { grid-template-columns: 1fr; }
+  .hud { padding: 0 var(--s3); gap: var(--s1); }
+  .hud .btn { width: 40px; padding: 0; }
+  .hud .btn-text { display: none; }
+  .hud-brand { font-size: 1.1rem; }
+}
