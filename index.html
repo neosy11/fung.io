@@ -122,17 +122,17 @@
     <p>© 2026 <strong>fung.io</strong> — Dibuat biar belajar lebih asik.</p>
   </footer>
 
-  <section class="ret-card" style="margin-top:24px;">
-  <div class="ret-head">
-    <span class="ret-tag">🏆 Leaderboard Global</span>
-    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-      <button type="button" class="seg-btn active" data-lb="ular-tangga" style="padding:4px 10px; font-size:0.76rem;">Ular Tangga</button>
-      <button type="button" class="seg-btn" data-lb="ludo-edu" style="padding:4px 10px; font-size:0.76rem;">Ludo Edu</button>
-      <button type="button" class="seg-btn" data-lb="labirin-sirkuit" style="padding:4px 10px; font-size:0.76rem;">Sirkuit</button>
+  <section class="lb-card">
+  <div class="lb-head">
+    <h3 class="lb-title">Leaderboard Global</h3>
+    <div class="lb-tabs">
+      <button type="button" class="lb-tab active" data-lb="ular-tangga">Ular Tangga</button>
+      <button type="button" class="lb-tab" data-lb="ludo-edu">Ludo Edu</button>
+      <button type="button" class="lb-tab" data-lb="labirin-sirkuit">Sirkuit</button>
     </div>
   </div>
-  <div id="leaderboardList" style="display:flex; flex-direction:column; gap:6px;">
-    <p style="font-size:0.86rem; color:var(--hub-muted);">Memuat skor...</p>
+  <div id="leaderboardList" class="lb-list">
+    <p class="lb-empty">Memuat skor...</p>
   </div>
 </section>
 
