@@ -1,30 +1,31 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const authBtn = document.getElementById('authBtn');
-  const backdrop = document.getElementById('authBackdrop');
-  const closeBtn = document.getElementById('authCloseBtn');
-  const form = document.getElementById('authForm');
-  const titleEl = document.getElementById('authTitle');
-  const usernameInput = document.getElementById('authUsername');
-  const emailInput = document.getElementById('authEmail');
-  const passInput = document.getElementById('authPassword');
-  const errorEl = document.getElementById('authError');
-  const submitBtn = document.getElementById('authSubmitBtn');
-  const toggleText = document.getElementById('authToggleText');
-  const toggleBtn = document.getElementById('authToggleBtn');
-  const lbList = document.getElementById('leaderboardList');
+// Tambahkan di dalam DOMContentLoaded js/hub-auth.js
+  const accBackdrop = document.getElementById('accountBackdrop');
+  const accCloseBtn = document.getElementById('accountCloseBtn');
+  const accForm = document.getElementById('accountForm');
+  const accAvatar = document.getElementById('accAvatarPreview');
+  const accEmail = document.getElementById('accEmailDisplay');
+  const accSyncStatus = document.getElementById('accSyncStatus');
+  const accUsername = document.getElementById('accUsernameInput');
+  const accFeedback = document.getElementById('accFeedback');
+  const accSaveBtn = document.getElementById('accSaveBtn');
+  const accSyncBtn = document.getElementById('accSyncBtn');
+  const accLogoutBtn = document.getElementById('accLogoutBtn');
 
-  let isRegister = false;
-  let currentUser = null;
+  let selectedColor = '#ff5c35';
+  let currentProfile = null;
 
-  function setAuthMode(register) {
-    isRegister = register;
-    titleEl.textContent = register ? 'Daftar Akun Baru' : 'Masuk ke fung.io';
-    submitBtn.textContent = register ? 'Daftar Sekarang' : 'Masuk';
-    toggleText.textContent = register ? 'Sudah punya akun?' : 'Belum punya akun?';
-    toggleBtn.textContent = register ? 'Masuk di sini' : 'Daftar di sini';
-    usernameInput.classList.toggle('hidden', !register);
-    usernameInput.required = register;
-    errorEl.classList.add('hidden');
+  function setSwatchActive(color) {
+    selectedColor = color || '#ff5c35';
+    accAvatar.style.background = selectedColor;
+    document.querySelectorAll('.swatch-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.color === selectedColor);
+    });
+  }
+
+  function showFeedback(msg, isError = false) {
+    accFeedback.textContent = msg;
+    accFeedback.classList.toggle('error', isError);
+    accFeedback.classList.remove('hidden');
   }
 
   async function refreshUserUI() {
@@ -32,87 +33,82 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentUser) {
       const { data: prof } = await FungDB
         .from('profiles')
-        .select('username')
+        .select('username, avatar_color')
         .eq('id', currentUser.id)
         .maybeSingle();
-      authBtn.textContent = `👤 ${prof?.username || 'Akun'}`;
+
+      currentProfile = prof || { username: 'Pemain', avatar_color: '#ff5c35' };
+      authBtn.textContent = currentProfile.username;
     } else {
-      authBtn.textContent = '👤 Masuk';
+      currentProfile = null;
+      authBtn.textContent = 'Masuk';
     }
   }
 
-  authBtn?.addEventListener('click', async () => {
+  // Buka Pengaturan Akun saat sudah login
+  authBtn?.addEventListener('click', () => {
     if (currentUser) {
-      if (confirm('Keluar dari akun ini?')) {
-        await FungDB.auth.signOut();
-        await refreshUserUI();
-      }
+      accEmail.textContent = currentUser.email || '';
+      accUsername.value = currentProfile?.username || '';
+      accAvatar.textContent = (currentProfile?.username || 'U').charAt(0).toUpperCase();
+      setSwatchActive(currentProfile?.avatar_color || '#ff5c35');
+      accFeedback.classList.add('hidden');
+      accBackdrop.classList.add('show');
       return;
     }
     setAuthMode(false);
     backdrop.classList.add('show');
   });
 
-  closeBtn?.addEventListener('click', () => backdrop.classList.remove('show'));
-  toggleBtn?.addEventListener('click', () => setAuthMode(!isRegister));
+  accCloseBtn?.addEventListener('click', () => accBackdrop.classList.remove('show'));
 
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    errorEl.classList.add('hidden');
-    submitBtn.disabled = true;
-
-    const email = emailInput.value.trim();
-    const password = passInput.value;
-
-    try {
-      if (isRegister) {
-        const username = usernameInput.value.trim();
-        const { data, error } = await FungDB.auth.signUp({ email, password });
-        if (error) throw error;
-        if (data.user) {
-          await FungDB.from('profiles').insert({ id: data.user.id, username });
-          if (typeof FungStats !== 'undefined') {
-            await syncProgressToCloud(data.user.id, FungStats.load());
-          }
-        }
-      } else {
-        const { error } = await FungDB.auth.signInWithPassword({ email, password });
-        if (error) throw error;
-      }
-      backdrop.classList.remove('show');
-      await refreshUserUI();
-    } catch (err) {
-      errorEl.textContent = err.message || 'Terjadi kesalahan.';
-      errorEl.classList.remove('hidden');
-    } finally {
-      submitBtn.disabled = false;
-    }
+  document.querySelectorAll('.swatch-btn').forEach((btn) => {
+    btn.addEventListener('click', () => setSwatchActive(btn.dataset.color));
   });
 
-  async function renderLeaderboard(game) {
-    if (!lbList) return;
-    lbList.innerHTML = '<p style="font-size:0.84rem; color:var(--hub-muted);">Memuat...</p>';
-    const rows = await getTopLeaderboard(game, 10);
-    if (!rows.length) {
-      lbList.innerHTML = '<p style="font-size:0.84rem; color:var(--hub-muted);">Belum ada skor tercatat. Jadilah yang pertama!</p>';
+  accUsername?.addEventListener('input', () => {
+    const val = accUsername.value.trim();
+    accAvatar.textContent = val ? val.charAt(0).toUpperCase() : 'U';
+  });
+
+  // Simpan perubahan username & warna avatar
+  accForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!currentUser) return;
+    const newName = accUsername.value.trim();
+    if (!newName) return;
+
+    accSaveBtn.disabled = true;
+    const { error } = await FungDB
+      .from('profiles')
+      .upsert({
+        id: currentUser.id,
+        username: newName,
+        avatar_color: selectedColor
+      });
+
+    accSaveBtn.disabled = false;
+    if (error) {
+      showFeedback(error.message || 'Gagal menyimpan perubahan.', true);
       return;
     }
-    lbList.innerHTML = rows.map((r, i) => `
-      <div class="lb-row">
-        <span>#${i + 1} ${r.username}</span>
-        <span>${r.score} pts</span>
-      </div>
-    `).join('');
-  }
-
-  document.querySelectorAll('[data-lb]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-lb]').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      renderLeaderboard(btn.dataset.lb);
-    });
+    await refreshUserUI();
+    showFeedback('Profil berhasil diperbarui.');
   });
 
-  refreshUserUI();
-  renderLeaderboard('ular-tangga');
-});
+  // Sinkronisasi manual progres lokal ke Supabase
+  accSyncBtn?.addEventListener('click', async () => {
+    if (!currentUser || typeof FungStats === 'undefined') return;
+    accSyncBtn.disabled = true;
+    await syncProgressToCloud(currentUser.id, FungStats.load());
+    accSyncStatus.textContent = 'Tersinkronisasi baru saja';
+    accSyncBtn.disabled = false;
+    showFeedback('Progres lokal berhasil dikirim ke cloud.');
+  });
+
+  // Keluar dari akun
+  accLogoutBtn?.addEventListener('click', async () => {
+    await FungDB.auth.signOut();
+    accBackdrop.classList.remove('show');
+    await refreshUserUI();
+  });
