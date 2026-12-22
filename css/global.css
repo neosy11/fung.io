@@ -474,3 +474,48 @@ h1, h2, h3, .brand-text {
   font-size: 0.86rem;
   font-weight: 700;
 }
+/* ===== Fix Tombol Ghost di Hub (biar sama kayak icon-btn) ===== */
+.hub-page .btn-ghost,
+#authBtn {
+  background: #ffffff;
+  color: var(--hub-ink, #18181b);
+  border: 2.5px solid var(--hub-ink, #18181b);
+  box-shadow: 3px 3px 0 var(--hub-ink, #18181b);
+  cursor: pointer;
+}
+.hub-page .btn-ghost:hover,
+#authBtn:hover {
+  background: #fde047;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--hub-ink, #18181b);
+}
+
+/* ===== Modal Backdrop & Box untuk Hub (Login/Daftar) ===== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.58);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.modal-backdrop.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+.modal {
+  width: 100%;
+  max-width: 420px;
+  background: #ffffff;
+  border: 3px solid var(--hub-ink, #18181b);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 7px 7px 0 var(--hub-ink, #18181b);
+}
+.hidden {
+  display: none !important;
+}
