@@ -412,6 +412,11 @@ document.addEventListener('DOMContentLoaded', () => {
     renderLevels();
   });
 
+  saveProgress();
+if (typeof recordWin === 'function') {
+  recordWin('labirin-sirkuit', 100);
+}
+
   winLevelsBtn.addEventListener('click', () => {
     FungAudio.click();
     winBackdrop.classList.remove('show');
