@@ -37,6 +37,34 @@ index c0cd7d8..1e71b67 100644
    <script src="../js/audio.js"></script>
    <script src="../js/misteri-logika.js"></script>
  </body>
+diff --git a/js/hub-auth.js b/js/hub-auth.js
+index b051057..96ac1b6 100644
+--- a/js/hub-auth.js
++++ b/js/hub-auth.js
+@@ -201,12 +201,17 @@ document.addEventListener('DOMContentLoaded', () => {
+       lbList.innerHTML = '<p style="font-size:0.84rem; color:var(--hub-muted);">Belum ada skor tercatat. Jadilah yang pertama!</p>';
+       return;
+     }
+-    lbList.innerHTML = rows.map((r, i) => `
+-      <div class="lb-row">
+-        <span>#${i + 1} ${r.username}</span>
+-        <span>${r.score} pts</span>
+-      </div>
+-    `).join('');
++    // textContent: username dari database tampil sebagai teks biasa, bukan HTML
++    lbList.replaceChildren(...rows.map((r, i) => {
++      const row = document.createElement('div');
++      row.className = 'lb-row';
++      const name = document.createElement('span');
++      name.textContent = `#${i + 1} ${r.username}`;
++      const score = document.createElement('span');
++      score.textContent = `${r.score} pts`;
++      row.append(name, score);
++      return row;
++    }));
+   }
+ 
+   document.querySelectorAll('[data-lb]').forEach((btn) => {
 diff --git a/js/labirin-sirkuit.js b/js/labirin-sirkuit.js
 index ee7967c..f71cd1b 100644
 --- a/js/labirin-sirkuit.js
@@ -87,10 +115,32 @@ index f910822..ef872e9 100644
  
    function loadNote(caseId) {
 diff --git a/js/supabase-client.js b/js/supabase-client.js
-index f769328..0513c86 100644
+index f769328..29f563e 100644
 --- a/js/supabase-client.js
 +++ b/js/supabase-client.js
-@@ -67,15 +67,15 @@ async function syncLocalProgressToLeaderboard() {
+@@ -48,12 +48,18 @@ async function recordWin(gameKey, score = 100) {
+ async function getTopLeaderboard(game, limit = 10) {
+   const { data, error } = await FungDB
+     .from('leaderboard')
+-    .select('username, score, created_at')
++    .select('user_id, username, score, created_at')
+     .eq('game', game)
+     .order('score', { ascending: false })
+-    .limit(limit);
++    .limit(1000);
+ 
+-  return error ? [] : data;
++  if (error) return [];
++
++  // Data sudah urut skor, jadi baris pertama tiap akun = skor terbaiknya
++  const seen = new Set();
++  return data
++    .filter((r) => !seen.has(r.user_id) && seen.add(r.user_id))
++    .slice(0, limit);
+ }
+ 
+ // 6. Sinkronisasi otomatis progres localStorage (Labirin Sirkuit & Misteri Logika)
+@@ -67,15 +73,15 @@ async function syncLocalProgressToLeaderboard() {
    // Cek progres Labirin Sirkuit (6 level x 100 pts)
    const sirkuitDone = JSON.parse(localStorage.getItem('fung_labirin_sirkuit_v1') || '[]');
    if (sirkuitDone.length > 0 && !localStorage.getItem('fung_synced_sirkuit_' + sirkuitDone.length)) {
@@ -110,10 +160,27 @@ index f769328..0513c86 100644
    }
  }
  
-@@ -85,3 +85,6 @@ window.submitScore = submitScore;
+@@ -85,3 +91,6 @@ window.submitScore = submitScore;
  window.recordWin = recordWin;
  window.getTopLeaderboard = getTopLeaderboard;
  window.syncLocalProgressToLeaderboard = syncLocalProgressToLeaderboard;
 +
 +// Kirim progres lama yang belum masuk leaderboard setiap halaman dibuka
 +document.addEventListener('DOMContentLoaded', syncLocalProgressToLeaderboard);
+diff --git a/js/ular-tangga.js b/js/ular-tangga.js
+index 99b37fa..e99d290 100644
+--- a/js/ular-tangga.js
++++ b/js/ular-tangga.js
+@@ -707,6 +707,12 @@
+       if (winSyncStatus) winSyncStatus.textContent = 'Memeriksa akun untuk Leaderboard Global...';
+       winBackdrop?.classList.add('show');
+ 
++      // Skor online hanya untuk Pemain 1 (pemilik akun di perangkat ini)
++      if (player !== players[0]) {
++        if (winSyncStatus) winSyncStatus.textContent = 'Hanya kemenangan Pemain 1 yang masuk Leaderboard Global.';
++        return;
++      }
++
+       try {
+         if (typeof window.ensureAuth === 'function' && typeof window.recordWin === 'function') {
+           const user = await window.ensureAuth();
