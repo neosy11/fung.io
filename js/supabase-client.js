@@ -4,46 +4,47 @@ const SUPABASE_ANON_KEY = 'sb_publishable_WRP4Uiwjz7iVp5zMz1PQIg_dJcoQyVY';
 
 window.FungDB = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-// Helper: cek user login atau buat sesi tamu
+// 1. Cek sesi user yang sedang login
 async function ensureAuth() {
   const { data: { session } } = await FungDB.auth.getSession();
   return session?.user || null;
 }
 
-// Helper: simpan / sinkronkan progres ke cloud
-async function syncProgressToCloud(userId, localStats) {
-  const payload = {
-    user_id: userId,
-    wins_ular: localStats.wins?.ular || 0,
-    wins_ludo: localStats.wins?.ludo || 0,
-    misteri_solved: JSON.parse(localStorage.getItem('fung_misteri_solved_v1') || '[]'),
-    sirkuit_done: JSON.parse(localStorage.getItem('fung_labirin_sirkuit_v1') || '[]'),
-    unlocked_badges: localStats.unlocked || [],
-    daily_date: localStats.daily?.date || null,
-    daily_done: !!localStats.daily?.done,
-    updated_at: new Date().toISOString()
-  };
-
-  const { error } = await FungDB
-    .from('player_progress')
-    .upsert(payload, { onConflict: 'user_id' });
-
-  if (error) console.error('Gagal sync ke Supabase:', error.message);
+// 2. Ambil username dari tabel profiles
+async function getCurrentUsername(userId) {
+  const { data } = await FungDB
+    .from('profiles')
+    .select('username')
+    .eq('id', userId)
+    .maybeSingle();
+  return data?.username || 'Pemain';
 }
 
-// Helper: kirim skor ke leaderboard global
+// 3. Simpan / perbarui skor ke leaderboard global
 async function submitScore(game, score, username = 'Pemain') {
   const user = await ensureAuth();
-  if (!user) return;
-  await FungDB.from('leaderboard').insert({
+  if (!user) return { error: 'Belum login' };
+
+  const { error } = await FungDB.from('leaderboard').insert({
     user_id: user.id,
     username,
     game,
     score
   });
+
+  if (error) console.error('Gagal submit skor:', error.message);
+  return { error };
 }
 
-// Helper: ambil top 10 leaderboard
+// 4. Helper praktis untuk dipanggil saat menang di semua game
+async function recordWin(gameKey, score = 100) {
+  const user = await ensureAuth();
+  if (!user) return;
+  const username = await getCurrentUsername(user.id);
+  await submitScore(gameKey, score, username);
+}
+
+// 5. Ambil top leaderboard untuk ditampilkan di index.html
 async function getTopLeaderboard(game, limit = 10) {
   const { data, error } = await FungDB
     .from('leaderboard')
@@ -51,20 +52,36 @@ async function getTopLeaderboard(game, limit = 10) {
     .eq('game', game)
     .order('score', { ascending: false })
     .limit(limit);
+
   return error ? [] : data;
 }
 
-// Kirim skor ke Supabase kalau user sedang login
-async function recordWin(gameKey, score = 100) {
+// 6. Sinkronisasi otomatis progres localStorage (Labirin Sirkuit & Misteri Logika)
+//    ke Leaderboard supaya progres lama yang sudah 6/6 langsung masuk!
+async function syncLocalProgressToLeaderboard() {
   const user = await ensureAuth();
   if (!user) return;
 
-  const { data: prof } = await FungDB
-    .from('profiles')
-    .select('username')
-    .eq('id', user.id)
-    .maybeSingle();
+  const username = await getCurrentUsername(user.id);
 
-  const uname = prof?.username || 'Pemain';
-  await submitScore(gameKey, score, uname);
+  // Cek progres Labirin Sirkuit (6 level x 100 pts)
+  const sirkuitDone = JSON.parse(localStorage.getItem('fung_labirin_sirkuit_v1') || '[]');
+  if (sirkuitDone.length > 0 && !localStorage.getItem('fung_synced_sirkuit_' + sirkuitDone.length)) {
+    await submitScore('labirin-sirkuit', sirkuitDone.length * 100, username);
+    localStorage.setItem('fung_synced_sirkuit_' + sirkuitDone.length, '1');
+  }
+
+  // Cek progres Misteri Logika (6 kasus x 100 pts)
+  const misteriSolved = JSON.parse(localStorage.getItem('fung_misteri_solved_v1') || '[]');
+  if (misteriSolved.length > 0 && !localStorage.getItem('fung_synced_misteri_' + misteriSolved.length)) {
+    await submitScore('misteri-logika', misteriSolved.length * 100, username);
+    localStorage.setItem('fung_synced_misteri_' + misteriSolved.length, '1');
+  }
 }
+
+// Ekspos ke window agar mudah dipanggil dari semua file game
+window.ensureAuth = ensureAuth;
+window.submitScore = submitScore;
+window.recordWin = recordWin;
+window.getTopLeaderboard = getTopLeaderboard;
+window.syncLocalProgressToLeaderboard = syncLocalProgressToLeaderboard;
