@@ -39,6 +39,7 @@
         <div class="ut-board-grid" id="boardGrid"></div>
         <svg class="ut-board-overlay" id="boardOverlay" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
         <div class="ut-pawn-layer" id="pawnLayer"></div>
+        <div class="ut-pop" id="eventPop" aria-live="polite"></div>
       </div>
 
       <div class="ut-legend">
@@ -74,7 +75,7 @@
           </div>
           <div class="ut-roll-wrap">
             <button type="button" id="rollBtn" class="ut-btn ut-btn-primary ut-btn-roll" disabled>Lempar Dadu</button>
-            <span class="ut-hint" id="turnHint">Atau tekan tombol Spasi</span>
+            <span class="ut-hint" id="turnHint">Klik dadu atau tekan Spasi</span>
           </div>
         </div>
 
@@ -111,6 +112,23 @@
       </div>
 
       <div class="ut-field">
+        <span class="ut-label">Lawan Main</span>
+        <div class="ut-seg-group">
+          <button type="button" class="ut-seg-btn seg-opp" data-opp="bot">🤖 Lawan Bot</button>
+          <button type="button" class="ut-seg-btn seg-opp" data-opp="friend">🧑 Lawan Teman</button>
+        </div>
+      </div>
+
+      <div class="ut-field" id="levelField">
+        <span class="ut-label">Kepintaran Bot di Kuis</span>
+        <div class="ut-seg-group">
+          <button type="button" class="ut-seg-btn seg-level" data-level="easy">Santai</button>
+          <button type="button" class="ut-seg-btn seg-level" data-level="normal">Normal</button>
+          <button type="button" class="ut-seg-btn seg-level" data-level="hard">Jago</button>
+        </div>
+      </div>
+
+      <div class="ut-field">
         <span class="ut-label">Jumlah Pemain</span>
         <div class="ut-seg-group">
           <button type="button" class="ut-seg-btn seg-count active" data-count="2">2 Pemain</button>
@@ -132,11 +150,20 @@
         </div>
       </div>
 
+      <div class="ut-field">
+        <span class="ut-label">Kecepatan</span>
+        <div class="ut-seg-group">
+          <button type="button" class="ut-seg-btn seg-speed" data-speed="normal">Normal</button>
+          <button type="button" class="ut-seg-btn seg-speed" data-speed="fast">Cepat ⚡</button>
+        </div>
+      </div>
+
       <div class="ut-rules-note">
         Dapat angka 6 mendapat giliran tambahan. Jika melewati petak 100, bidak memantul mundur. Petak kuning (?) memicu kuis bonus (+3 / -2).
       </div>
 
       <button type="button" id="startGameBtn" class="ut-btn ut-btn-primary ut-btn-full">Mulai Game</button>
+      <button type="button" id="resumeBtn" class="ut-btn ut-btn-ghost ut-btn-full hidden">Kembali ke Permainan</button>
     </div>
   </div>
 
