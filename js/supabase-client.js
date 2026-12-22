@@ -53,3 +53,18 @@ async function getTopLeaderboard(game, limit = 10) {
     .limit(limit);
   return error ? [] : data;
 }
+
+// Kirim skor ke Supabase kalau user sedang login
+async function recordWin(gameKey, score = 100) {
+  const user = await ensureAuth();
+  if (!user) return;
+
+  const { data: prof } = await FungDB
+    .from('profiles')
+    .select('username')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  const uname = prof?.username || 'Pemain';
+  await submitScore(gameKey, score, uname);
+}
