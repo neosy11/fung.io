@@ -518,6 +518,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (p.tokens.every((x) => x === 57)) {
       addLog(`🏆 ${p.name} MENANG!`);
       showWin(p);
+      // Skor online hanya untuk Pemain 1 (pemilik akun di perangkat ini)
+      if (p === players[0] && !p.isBot) window.recordWin?.('ludo-edu', 100);
       return;
     }
 

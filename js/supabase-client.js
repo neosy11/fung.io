@@ -67,15 +67,15 @@ async function syncLocalProgressToLeaderboard() {
   // Cek progres Labirin Sirkuit (6 level x 100 pts)
   const sirkuitDone = JSON.parse(localStorage.getItem('fung_labirin_sirkuit_v1') || '[]');
   if (sirkuitDone.length > 0 && !localStorage.getItem('fung_synced_sirkuit_' + sirkuitDone.length)) {
-    await submitScore('labirin-sirkuit', sirkuitDone.length * 100, username);
-    localStorage.setItem('fung_synced_sirkuit_' + sirkuitDone.length, '1');
+    const { error } = await submitScore('labirin-sirkuit', sirkuitDone.length * 100, username);
+    if (!error) localStorage.setItem('fung_synced_sirkuit_' + sirkuitDone.length, '1');
   }
 
   // Cek progres Misteri Logika (6 kasus x 100 pts)
   const misteriSolved = JSON.parse(localStorage.getItem('fung_misteri_solved_v1') || '[]');
   if (misteriSolved.length > 0 && !localStorage.getItem('fung_synced_misteri_' + misteriSolved.length)) {
-    await submitScore('misteri-logika', misteriSolved.length * 100, username);
-    localStorage.setItem('fung_synced_misteri_' + misteriSolved.length, '1');
+    const { error } = await submitScore('misteri-logika', misteriSolved.length * 100, username);
+    if (!error) localStorage.setItem('fung_synced_misteri_' + misteriSolved.length, '1');
   }
 }
 
@@ -85,3 +85,6 @@ window.submitScore = submitScore;
 window.recordWin = recordWin;
 window.getTopLeaderboard = getTopLeaderboard;
 window.syncLocalProgressToLeaderboard = syncLocalProgressToLeaderboard;
+
+// Kirim progres lama yang belum masuk leaderboard setiap halaman dibuka
+document.addEventListener('DOMContentLoaded', syncLocalProgressToLeaderboard);

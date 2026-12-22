@@ -384,6 +384,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const lvl = LEVELS[activeLevelIdx];
       solvedSet.add(lvl.id);
       saveProgress();
+      window.syncLocalProgressToLeaderboard?.();
       FungAudio.win();
 
       winTitle.textContent = `${lvl.deviceIcon} ${lvl.name} Berhasil!`;
@@ -411,11 +412,6 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.removeItem(PROGRESS_KEY);
     renderLevels();
   });
-
-  saveProgress();
-if (typeof recordWin === 'function') {
-  recordWin('labirin-sirkuit', 100);
-}
 
   winLevelsBtn.addEventListener('click', () => {
     FungAudio.click();

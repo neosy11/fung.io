@@ -206,6 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
       solved.push(id);
       localStorage.setItem(SOLVED_KEY, JSON.stringify(solved));
     }
+    window.syncLocalProgressToLeaderboard?.();
   }
 
   function loadNote(caseId) {
