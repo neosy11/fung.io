@@ -29,7 +29,7 @@ export function startBattle(node, rematchId = null) {
   const hp = rq ? 1 : monster.hp;
   state.battle = {
     node, rematchId, monster, phase: 0, enemyHp: hp, enemyMax: hp,
-    combo: 0, maxCombo: 0, burst: 0, crits: 0, retreats: retreatUses(p), log: []
+    xpStart: p.xp, combo: 0, maxCombo: 0, burst: 0, crits: 0, retreats: retreatUses(p), log: []
   };
   $('#stageBg').innerHTML = library() + motes(8);
   $('#heroSprite').innerHTML = hero(p.build);
@@ -247,7 +247,6 @@ export function advance() {
 function end(won) {
   const b = state.battle, p = state.profile;
   let note = '';
-  const xpBefore = p.xp - b.log.filter((e) => e.correct).length * 10;
   if (b.rematchId) {
     if (won) {
       p.bestiary[b.rematchId] = { ...p.bestiary[b.rematchId], status: 'solved' };
@@ -259,11 +258,14 @@ function end(won) {
   } else if (won) {
     if (!p.cleared.includes(b.node.id)) p.cleared.push(b.node.id);
     p.xp += b.node.type === 'boss' ? 100 : 30;
-    note = b.node.type === 'boss' ? 'Sektor 01 ditaklukkan!' : 'Menang';
+    // pertarungan lebih panjang, jadi ada pemulihan kecil setelah menang
+    p.hp = Math.min(limits(p).hp, p.hp + 20);
+    p.mp = Math.min(limits(p).mp, p.mp + 10);
+    note = b.node.type === 'boss' ? 'Sektor 01 ditaklukkan!' : 'Menang · HP +20, MP +10';
   } else note = 'Kalah. HP dan MP dipulihkan, coba lagi.';
   sfx(won ? 'win' : 'lose');
   music('calm');
-  const summary = { won, xpGain: p.xp - xpBefore, note, log: b.log, crits: b.crits, maxCombo: b.maxCombo };
+  const summary = { won, xpGain: p.xp - b.xpStart, note, log: b.log, crits: b.crits, maxCombo: b.maxCombo };
   stopBattle();
   if (p.hp <= 0) healFull();
   persist();

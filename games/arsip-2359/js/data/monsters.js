@@ -7,7 +7,7 @@ const art = (label, body) =>
 
 export const MONSTERS = {
   silogisme: {
-    name: 'Silogisme Retak', hp: 60, attack: 18,
+    name: 'Silogisme Retak', hp: 200, attack: 18,
     intro: 'Premisnya kelihatan rapi. Sambungannya yang patah.',
     art: art('Silogisme Retak',
       `<path d="M120 22L206 190H34Z" fill="${SLATE}" stroke="${EDGE}" stroke-width="3"/>
@@ -15,7 +15,7 @@ export const MONSTERS = {
        <circle cx="120" cy="124" r="24" fill="${PAPER}"/><path d="M120 108l14 16-14 16-14-16z" fill="${INK}"/>`)
   },
   slogan: {
-    name: 'Slogan Jebakan', hp: 60, attack: 18,
+    name: 'Slogan Jebakan', hp: 200, attack: 18,
     intro: 'Kata-katanya terdengar benar. Itu jebakannya.',
     art: art('Slogan Jebakan',
       `<path d="M38 46h164v112h-62l-20 40-20-40H38z" fill="${SLATE}" stroke="${EDGE}" stroke-width="3"/>
@@ -23,7 +23,7 @@ export const MONSTERS = {
        <path d="M148 110l38 38M186 110l-38 38" stroke="${RED}" stroke-width="9"/>`)
   },
   labirin: {
-    name: 'Labirin Paragraf Tanpa Jeda', hp: 75, attack: 16,
+    name: 'Labirin Paragraf Tanpa Jeda', hp: 200, attack: 16,
     intro: 'Tidak ada titik. Tidak ada napas. Cari intinya.',
     art: art('Labirin Paragraf Tanpa Jeda',
       `<rect x="42" y="30" width="156" height="180" fill="${PAPER}"/>
@@ -31,7 +31,7 @@ export const MONSTERS = {
        <circle cx="118" cy="120" r="9" fill="${RED}"/>`)
   },
   jamPasir: {
-    name: 'Jam Pasir Panik', hp: 60, attack: 22,
+    name: 'Jam Pasir Panik', hp: 190, attack: 22,
     intro: 'Pasirnya jatuh lebih cepat setiap kali kamu ragu.',
     art: art('Jam Pasir Panik',
       `<path d="M62 30h116M62 208h116" stroke="${GOLD}" stroke-width="12"/>
@@ -40,7 +40,7 @@ export const MONSTERS = {
        <path d="M96 52l16 8M144 52l-16 8" stroke="${RED}" stroke-width="6"/>`)
   },
   penjaga: {
-    name: 'Penjaga Rak Terlarang', hp: 60, attack: 24, boss: true,
+    name: 'Penjaga Rak Terlarang', hp: 240, attack: 24, boss: true,
     intro: 'Pustakawan yang lupa pulang. Tiga lapis segel menjaganya.',
     art: art('Penjaga Rak Terlarang',
       `<path d="M54 212L76 78l44-52 44 52 22 134z" fill="${SLATE}" stroke="${EDGE}" stroke-width="3"/>
