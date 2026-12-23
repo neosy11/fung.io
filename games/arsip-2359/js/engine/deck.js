@@ -22,8 +22,8 @@ export function prepare(q) {
 }
 
 // Anti-repeat: hindari soal baru-baru ini, utamakan yang paling jarang muncul
-export function draw(profile, subtests) {
-  const pool = QUESTIONS.filter((q) => subtests.includes(q.subtest));
+export function draw(profile, subtests, difficulty) {
+  const pool = QUESTIONS.filter((q) => subtests.includes(q.subtest) && q.difficulty === difficulty);
   const last = profile.recent.at(-1);
   let choices = pool.filter((q) => !profile.recent.includes(q.id));
   if (!choices.length) choices = pool.filter((q) => q.id !== last);

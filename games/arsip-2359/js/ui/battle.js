@@ -1,7 +1,7 @@
 import { state, persist, limits, skillCost, retreatUses, healFull } from '../state.js';
 import { recordAnswer } from '../storage.js';
 import { MONSTERS } from '../data/monsters.js';
-import { SUBTESTS } from '../data/sectors.js';
+import { SUBTESTS, SECTORS } from '../data/sectors.js';
 import { draw, prepare, byId } from '../engine/deck.js';
 import { strike, counter, multiplierFor } from '../engine/combat.js';
 import { attributes, weakest } from '../engine/stats.js';
@@ -16,6 +16,8 @@ export const setBattleEnd = (fn) => { onEnd = fn; };
 // startedAt bisa di masa depan selama cut-in, waktu belum berjalan
 const elapsed = (b) => Math.max(0, ((b.stoppedAt ?? performance.now()) - b.startedAt) / 1000);
 const exam = () => state.profile.mode === 'ujian';
+const sector = SECTORS[0];
+const target = (b) => Math.round(b.q.targetTimeSec * sector.timeScale);
 
 export function startBattle(node, rematchId = null) {
   stopBattle();
@@ -26,7 +28,7 @@ export function startBattle(node, rematchId = null) {
     ? { PU: 'silogisme', PPU: 'slogan', PBM: 'slogan', LBI: 'labirin', LBE: 'labirin', PK: 'jamPasir', PM: 'jamPasir' }[rq.subtest]
     : node.monster;
   const monster = MONSTERS[monsterId];
-  const hp = rq ? 1 : monster.hp;
+  const hp = rq ? 1 : Math.round(monster.hp * sector.hpScale);
   state.battle = {
     node, rematchId, monster, phase: 0, enemyHp: hp, enemyMax: hp,
     xpStart: p.xp, combo: 0, maxCombo: 0, burst: 0, crits: 0, retreats: retreatUses(p), log: []
@@ -55,7 +57,7 @@ export function stopBattle() {
 function nextQuestion() {
   const b = state.battle, p = state.profile;
   const subtests = b.node?.phases ? b.node.phases[b.phase].subtests : b.node?.subtests;
-  const q = b.rematchId ? prepare(byId(b.rematchId)) : draw(p, subtests);
+  const q = b.rematchId ? prepare(byId(b.rematchId)) : draw(p, subtests, sector.difficulty);
   Object.assign(b, { q, answered: false, ready: false, ticked: null, startedAt: performance.now(), stoppedAt: null, cut: false, scanned: false });
   persist();
 
@@ -110,16 +112,16 @@ function render() {
 function tick() {
   const b = state.battle;
   if (!b || b.answered) return;
-  const t = elapsed(b), target = b.q.targetTimeSec;
-  const left = Math.max(0, target - t);
+  const t = elapsed(b), limit = target(b);
+  const left = Math.max(0, limit - t);
   const shown = exam() ? Math.ceil(left) : Math.floor(t);
   $('#timerText').textContent = `${String(Math.floor(shown / 60)).padStart(2, '0')}:${String(shown % 60).padStart(2, '0')}`;
-  const crit = exam() && t <= target * 0.45;
+  const crit = exam() && t <= limit * 0.45;
   $('#timerNote').textContent = !exam() ? 'Latihan: waktu hanya dicatat' : crit ? 'Zona Critical' : 'Waktu tersisa';
   const bar = $('#timerBar');
-  bar.firstElementChild.style.setProperty('--value', `${exam() ? (left / target) * 100 : 100}%`);
+  bar.firstElementChild.style.setProperty('--value', `${exam() ? (left / limit) * 100 : 100}%`);
   bar.classList.toggle('is-crit', crit);
-  bar.classList.toggle('is-danger', exam() && left <= target * 0.2);
+  bar.classList.toggle('is-danger', exam() && left <= limit * 0.2);
   const sec = Math.ceil(left);
   if (exam() && left > 0 && sec <= 5 && b.ticked !== sec) { b.ticked = sec; sfx('tick'); }
   if (exam() && left <= 0) answer(-1);
@@ -168,7 +170,7 @@ export function answer(index) {
   let text;
 
   if (correct) {
-    const r = strike({ question: q, time, combo: b.combo, burst: b.burst, build: p.build, attr: attributes(p), exam: exam() });
+    const r = strike({ question: { ...q, targetTimeSec: target(b) }, time, combo: b.combo, burst: b.burst, build: p.build, attr: attributes(p), exam: exam() });
     Object.assign(b, { combo: r.combo, burst: r.burst, maxCombo: Math.max(b.maxCombo, r.combo) });
     b.enemyHp -= r.damage;
     if (r.crit) b.crits++;
@@ -183,7 +185,7 @@ export function answer(index) {
     b.burst = Math.max(0, b.burst - 25);
     const why = index < 0 ? 'Waktu habis.' : 'Belum tepat.';
     if (exam()) {
-      const dmg = counter(b.monster.attack, attributes(p).def);
+      const dmg = counter(b.monster.attack * sector.attackScale, attributes(p).def);
       p.hp = Math.max(0, p.hp - dmg);
       text = `${why} Musuh membalas, HP -${dmg}.`;
       counterAttack(dmg);
@@ -200,7 +202,7 @@ function finishAnswer(index, { correct = false, skipped = false }, text) {
   b.answered = true;
   b.stoppedAt = performance.now();
   const trap = q.trapIndexes.includes(index);
-  recordAnswer(state.profile, { id: q.id, subtest: q.subtest, correct, skipped, time, target: q.targetTimeSec, trap });
+  recordAnswer(state.profile, { id: q.id, subtest: q.subtest, correct, skipped, time, target: target(b), trap });
   b.log.push({ q, index, correct, skipped, time, trap });
 
   $$('#options .option').forEach((btn, i) => {

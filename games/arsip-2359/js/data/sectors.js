@@ -14,6 +14,8 @@ const battle = (id, name, monster, subtests) => ({ id, type: 'battle', name, mon
 export const SECTORS = [
   {
     id: 's01', name: 'Perpustakaan Tengah Malam', locked: false,
+    // Pemanasan: soal dasar, waktu longgar, musuh lunak
+    difficulty: 1, hpScale: 0.7, attackScale: 0.6, timeScale: 1.3,
     nodes: [
       battle('s01-n1', 'Meja Peminjaman', 'silogisme', ['PU']),
       battle('s01-n2', 'Lorong Mading', 'slogan', ['PPU']),
@@ -32,10 +34,10 @@ export const SECTORS = [
       }
     ]
   },
-  { id: 's02', name: 'Aula Pengetahuan Umum', locked: true, nodes: [] },
-  { id: 's03', name: 'Studio Bacaan & Naskah', locked: true, nodes: [] },
-  { id: 's04', name: 'Laboratorium Angka', locked: true, nodes: [] },
-  { id: 's05', name: 'Ruang Baca Nusantara', locked: true, nodes: [] },
-  { id: 's06', name: 'Menara Bahasa', locked: true, nodes: [] },
-  { id: 's07', name: 'Observatorium Model', locked: true, nodes: [] }
+  { id: 's02', name: 'Aula Pengetahuan Umum', locked: true, difficulty: 1, hpScale: 0.85, attackScale: 0.8, timeScale: 1.2, nodes: [] },
+  { id: 's03', name: 'Studio Bacaan & Naskah', locked: true, difficulty: 2, hpScale: 0.9, attackScale: 0.9, timeScale: 1.1, nodes: [] },
+  { id: 's04', name: 'Laboratorium Angka', locked: true, difficulty: 2, hpScale: 1, attackScale: 1, timeScale: 1, nodes: [] },
+  { id: 's05', name: 'Ruang Baca Nusantara', locked: true, difficulty: 2, hpScale: 1.05, attackScale: 1.05, timeScale: 1, nodes: [] },
+  { id: 's06', name: 'Menara Bahasa', locked: true, difficulty: 3, hpScale: 1.1, attackScale: 1.1, timeScale: 1, nodes: [] },
+  { id: 's07', name: 'Observatorium Model', locked: true, difficulty: 3, hpScale: 1.2, attackScale: 1.2, timeScale: 0.9, nodes: [] }
 ];
