@@ -4,12 +4,15 @@ import { SECTORS, SUBTESTS } from '../data/sectors.js';
 import { byId } from '../engine/deck.js';
 import { attributes, accuracy, weakest } from '../engine/stats.js';
 import { $, h, icon, show } from './dom.js';
+import { music } from './audio.js';
+import { hero } from './art.js';
 import { startBattle } from './battle.js';
 
 const sector = SECTORS[0];
 
 export function renderMap() {
   const p = state.profile;
+  music('calm');
   const openAt = sector.nodes.findIndex((n) => !p.cleared.includes(n.id));
   $('#togglePractice').checked = p.mode === 'latihan';
   const items = sector.nodes.map((node, i) => {
@@ -24,11 +27,19 @@ export function renderMap() {
       h('span', { className: 'node-mark' }, icon(kind)),
       h('span', {}, h('span', { className: 'node-name', textContent: node.name }),
         h('span', { className: 'muted', textContent: done ? `${sub} · selesai` : sub })));
-    return h('li', { className: `node${done ? ' is-done' : ''}${open ? ' is-open' : ''}${node.type === 'boss' ? ' is-boss' : ''}` }, btn);
+    const li = h('li', { className: `node${done ? ' is-done' : ''}${open ? ' is-open' : ''}${node.type === 'boss' ? ' is-boss' : ''}` }, btn);
+    li.style.setProperty('--x', `${[0, 1, 0, -1][i % 4]}`);
+    if (open) {
+      const marker = h('span', { className: 'marker' });
+      marker.innerHTML = hero(p.build);
+      li.append(marker);
+    }
+    return li;
   });
   if (openAt < 0) items.push(h('li', { className: 'empty', textContent: 'Sektor 01 selesai. Sektor lain menyusul. Node mana pun bisa diulang.' }));
   $('#mapNodes').replaceChildren(...items);
   show('map');
+  $('#mapNodes .is-open')?.scrollIntoView({ block: 'center' });
 }
 
 function checkpoint(node) {
@@ -54,6 +65,11 @@ export function renderLog(summary) {
   const pct = answered.length ? Math.round(100 * answered.filter((e) => e.correct).length / answered.length) : 0;
   const avg = answered.length ? Math.round(answered.reduce((t, e) => t + e.time, 0) / answered.length) : 0;
   $('#logResult').textContent = summary.note;
+  const rank = !summary.won ? 'D' : pct === 100 && summary.crits ? 'S' : pct >= 75 ? 'A' : pct >= 50 ? 'B' : 'C';
+  $('#resultRank').textContent = rank;
+  $('#resultTitle').textContent = summary.won ? 'Kemenangan!' : 'Tumbang…';
+  $('#resultXp').textContent = `+${summary.xpGain} XP · Level ${level(state.profile)}`;
+  $('#resultBanner').className = `result${summary.won ? '' : ' is-lost'}`;
   $('#statAccuracy').textContent = `${pct}%`;
   $('#statTime').textContent = `${avg}d`;
   $('#statCrit').textContent = summary.crits;

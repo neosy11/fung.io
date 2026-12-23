@@ -5,12 +5,16 @@ import { SUBTESTS } from '../data/sectors.js';
 import { draw, prepare, byId } from '../engine/deck.js';
 import { strike, counter, multiplierFor } from '../engine/combat.js';
 import { attributes, weakest } from '../engine/stats.js';
-import { $, $$, h, show, meter, sfx, restartAnimation } from './dom.js';
+import { $, $$, h, show, meter, restartAnimation } from './dom.js';
+import { sfx, music } from './audio.js';
+import { hero, library, motes } from './art.js';
+import { cutin, attack, counterAttack, miss, skillEffect, defeat, appear } from './fx.js';
 
 let onEnd = () => {};
 export const setBattleEnd = (fn) => { onEnd = fn; };
 
-const elapsed = (b) => ((b.stoppedAt ?? performance.now()) - b.startedAt) / 1000;
+// startedAt bisa di masa depan selama cut-in, waktu belum berjalan
+const elapsed = (b) => Math.max(0, ((b.stoppedAt ?? performance.now()) - b.startedAt) / 1000);
 const exam = () => state.profile.mode === 'ujian';
 
 export function startBattle(node, rematchId = null) {
@@ -27,17 +31,24 @@ export function startBattle(node, rematchId = null) {
     node, rematchId, monster, phase: 0, enemyHp: hp, enemyMax: hp,
     combo: 0, maxCombo: 0, burst: 0, crits: 0, retreats: retreatUses(p), log: []
   };
-  const art = $('#enemyArt');
-  art.querySelector('svg')?.remove();
-  art.insertAdjacentHTML('afterbegin', monster.art);
+  $('#stageBg').innerHTML = library() + motes(8);
+  $('#heroSprite').innerHTML = hero(p.build);
+  $('#enemyArt').innerHTML = monster.art;
+  $('#fx').replaceChildren();
   $('#enemyName').textContent = monster.name;
   show('battle');
   state.battle.timer = setInterval(tick, 200);
   nextQuestion();
+  const isBoss = node?.type === 'boss';
+  music(isBoss ? 'boss' : 'battle');
+  appear(isBoss);
+  const wait = cutin(rq ? 'Rematch' : isBoss ? 'Mini-boss' : 'Anomali muncul', monster.name, monster.intro);
+  state.battle.startedAt = performance.now() + wait;
 }
 
 export function stopBattle() {
   if (state.battle) clearInterval(state.battle.timer);
+  $('#cutin').hidden = true;
   state.battle = null;
 }
 
@@ -45,7 +56,7 @@ function nextQuestion() {
   const b = state.battle, p = state.profile;
   const subtests = b.node?.phases ? b.node.phases[b.phase].subtests : b.node?.subtests;
   const q = b.rematchId ? prepare(byId(b.rematchId)) : draw(p, subtests);
-  Object.assign(b, { q, answered: false, startedAt: performance.now(), stoppedAt: null, cut: false, scanned: false });
+  Object.assign(b, { q, answered: false, ready: false, ticked: null, startedAt: performance.now(), stoppedAt: null, cut: false, scanned: false });
   persist();
 
   $('#questionMeta').textContent = `${SUBTESTS[q.subtest].name} · ${q.topic}`;
@@ -109,13 +120,15 @@ function tick() {
   bar.firstElementChild.style.setProperty('--value', `${exam() ? (left / target) * 100 : 100}%`);
   bar.classList.toggle('is-crit', crit);
   bar.classList.toggle('is-danger', exam() && left <= target * 0.2);
+  const sec = Math.ceil(left);
+  if (exam() && left > 0 && sec <= 5 && b.ticked !== sec) { b.ticked = sec; sfx('tick'); }
   if (exam() && left <= 0) answer(-1);
 }
 
 export function useSkill(name) {
   const b = state.battle, p = state.profile;
-  if (!b || b.answered || $(`[data-skill="${name}"]`).disabled) return;
-  sfx('skill');
+  if (!b || b.answered || performance.now() < b.startedAt || $(`[data-skill="${name}"]`).disabled) return;
+  skillEffect(name);
   if (name === 'retreat') return retreat();
   p.mp -= skillCost(p, name);
   const buttons = $$('#options .option');
@@ -139,12 +152,6 @@ function highlight(q) {
   $('#passage').replaceChildren(q.passage.slice(0, at), h('mark', { textContent: quote }), q.passage.slice(at + quote.length));
 }
 
-function float(text, cls = '') {
-  const el = h('span', { className: `damage ${cls}`, textContent: text });
-  $('#enemyArt').append(el);
-  setTimeout(() => el.remove(), 900);
-}
-
 function retreat() {
   const b = state.battle, p = state.profile;
   b.retreats--;
@@ -155,7 +162,7 @@ function retreat() {
 
 export function answer(index) {
   const b = state.battle, p = state.profile;
-  if (!b || b.answered) return;
+  if (!b || b.answered || performance.now() < b.startedAt) return;
   if (index >= 0 && $$('#options .option')[index]?.disabled) return;
   const q = b.q, time = elapsed(b), correct = index === q.answerIndex;
   let text;
@@ -169,9 +176,8 @@ export function answer(index) {
     p.xp += bonus ? 18 : 10;
     p.mp = Math.min(limits(p).mp, p.mp + (bonus ? 10 : 5));
     text = `${r.crit ? 'Critical Strike!' : 'Kena!'} ${r.damage} damage${r.burstUsed ? ' (Burst)' : ''}.${bonus ? ' Bonus latihan titik lemah.' : ''}`;
-    float(`-${r.damage}`, r.crit ? 'is-crit' : '');
-    sfx(r.crit ? 'crit' : 'hit');
-    if (r.crit) restartAnimation($('#screen-battle'), 'shake');
+    attack({ damage: r.damage, crit: r.crit, burst: r.burstUsed, combo: r.combo, build: p.build });
+    if (b.enemyHp <= 0) defeat();
   } else {
     b.combo = 0;
     b.burst = Math.max(0, b.burst - 25);
@@ -180,11 +186,10 @@ export function answer(index) {
       const dmg = counter(b.monster.attack, attributes(p).def);
       p.hp = Math.max(0, p.hp - dmg);
       text = `${why} Musuh membalas, HP -${dmg}.`;
-      float(`-${dmg}`, 'is-counter');
-      sfx('hurt');
-      restartAnimation($('#screen-battle'), 'shake');
+      counterAttack(dmg);
     } else {
       text = `${why} Mode Latihan: HP aman.`;
+      miss();
     }
   }
   finishAnswer(index, { correct }, text);
@@ -205,16 +210,23 @@ function finishAnswer(index, { correct = false, skipped = false }, text) {
     else if (i === index) btn.classList.add('is-wrong');
   });
   $('#verdictText').textContent = skipped ? text : `${text} ${q.explanation}`;
-  $('#verdict').hidden = false;
   setTab('question');
   render();
-  $('#btnNext').focus({ preventScroll: true });
-  $('#verdict').scrollIntoView({ block: 'nearest' });
+  // Di HP, gulir ke panggung dulu supaya serangannya terlihat
+  const phone = window.innerWidth < 768;
+  if (phone) window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => {
+    if (state.battle !== b || b.q !== q) return;
+    b.ready = true;
+    $('#verdict').hidden = false;
+    $('#btnNext').focus({ preventScroll: true });
+    $('#verdict').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, skipped ? 500 : 1000);
 }
 
 export function advance() {
   const b = state.battle, p = state.profile;
-  if (!b?.answered) return;
+  if (!b?.ready) return;
   if (p.hp <= 0) return end(false);
   if (b.rematchId) return end(b.log.at(-1).correct);
   if (b.enemyHp <= 0) {
@@ -222,7 +234,11 @@ export function advance() {
       b.phase++;
       b.enemyHp = b.enemyMax;
       restartAnimation($('#enemyArt'), 'phase-shift');
-      sfx('win');
+      $('#enemyArt').classList.remove('is-dead');
+      sfx('phase');
+      nextQuestion();
+      b.startedAt = performance.now() + cutin(`Fase ${b.phase + 1}/3`, b.node.phases[b.phase].name, 'Penjaga memasang segel baru.');
+      return;
     } else return end(true);
   }
   nextQuestion();
@@ -231,6 +247,7 @@ export function advance() {
 function end(won) {
   const b = state.battle, p = state.profile;
   let note = '';
+  const xpBefore = p.xp - b.log.filter((e) => e.correct).length * 10;
   if (b.rematchId) {
     if (won) {
       p.bestiary[b.rematchId] = { ...p.bestiary[b.rematchId], status: 'solved' };
@@ -244,8 +261,9 @@ function end(won) {
     p.xp += b.node.type === 'boss' ? 100 : 30;
     note = b.node.type === 'boss' ? 'Sektor 01 ditaklukkan!' : 'Menang';
   } else note = 'Kalah. HP dan MP dipulihkan, coba lagi.';
-  sfx(won ? 'win' : 'hurt');
-  const summary = { note, log: b.log, crits: b.crits, maxCombo: b.maxCombo };
+  sfx(won ? 'win' : 'lose');
+  music('calm');
+  const summary = { won, xpGain: p.xp - xpBefore, note, log: b.log, crits: b.crits, maxCombo: b.maxCombo };
   stopBattle();
   if (p.hp <= 0) healFull();
   persist();

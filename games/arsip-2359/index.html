@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/screens.css">
   <link rel="stylesheet" href="css/battle.css">
+  <link rel="stylesheet" href="css/rpg.css">
 </head>
 <body>
   <!-- Sprite ikon -->
@@ -35,6 +36,7 @@
     <a class="btn btn-icon" href="../../index.html" aria-label="Kembali ke fung.io"><svg class="icon"><use href="#i-back"/></svg></a>
     <span class="hud-brand">ARSIP <b>23:59</b></span>
     <nav class="actions" id="hudNav" aria-label="Menu game" hidden>
+      <button class="btn" type="button" data-nav="camp" aria-label="Markas"><svg class="icon"><use href="#i-rest"/></svg><span class="btn-text">Markas</span></button>
       <button class="btn" type="button" data-nav="map" aria-label="Peta"><svg class="icon"><use href="#i-map"/></svg><span class="btn-text">Peta</span></button>
       <button class="btn" type="button" data-nav="bestiary" aria-label="Arsip Anomali"><svg class="icon"><use href="#i-book"/></svg><span class="btn-text">Anomali</span></button>
       <button class="btn" type="button" data-nav="profile" aria-label="Profil"><svg class="icon"><use href="#i-radar"/></svg><span class="btn-text">Profil</span></button>
@@ -43,31 +45,75 @@
   </header>
 
   <main>
-    <!-- 1. Judul & onboarding -->
-    <section class="screen is-active" id="screen-title">
-      <form class="title-wrap" id="onboardForm">
-        <div>
-          <p class="label">Sektor 01 · Perpustakaan Tengah Malam</p>
-          <h1>ARSIP <b>23:59</b></h1>
-          <p class="muted">Satu menit sebelum ganti hari, perpustakaan menarikmu masuk. Yang menunggu di sana: semua soal yang bikin kamu panik.</p>
+    <!-- 1. Menu utama -->
+    <section class="screen scene is-active" id="screen-title">
+      <div class="scene-bg" id="titleBg"></div>
+      <div class="title-box">
+        <p class="label">RPG Penalaran · fung.io</p>
+        <h1 class="logo">ARSIP <b>23:59</b></h1>
+        <p class="tagline">Perpustakaan tidak pernah benar-benar tutup.</p>
+        <nav class="menu" aria-label="Menu utama">
+          <button type="button" class="menu-btn" id="btnContinue">Lanjutkan<small></small></button>
+          <button type="button" class="menu-btn" id="btnNewGame">Game Baru</button>
+          <button type="button" class="menu-btn" id="btnHow">Cara Main</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- 1b. Prolog -->
+    <section class="screen scene" id="screen-story">
+      <div class="scene-bg" id="storyBg"></div>
+      <button type="button" class="btn skip" id="btnSkip">Lewati</button>
+      <div class="story">
+        <div class="portrait" id="storyPortrait"></div>
+        <button type="button" class="dialogue" id="storyBox">
+          <span class="nameplate" id="storyName" hidden></span>
+          <span id="storyText" aria-live="polite"></span>
+          <small>Klik / Enter ▸</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- 1c. Buat karakter -->
+    <section class="screen" id="screen-create">
+      <div class="screen-head"><div><p class="label">Kartu anggota Arsip</p><h2>Siapa kamu?</h2></div></div>
+      <form class="create" id="createForm">
+        <div class="hero-preview" id="heroPreview"></div>
+        <div class="stack">
+          <label class="field"><span class="label">Nama panggilan</span>
+            <input id="inputName" name="nickname" maxlength="16" required autocomplete="nickname" placeholder="Misalnya: Raka"></label>
+          <fieldset class="choice-group"><legend class="label">Kelas</legend>
+            <label class="choice"><input type="radio" name="build" value="analis" checked><span><strong>Analis</strong><small>Bilah penggaris. Kuat di logika dan angka.</small></span></label>
+            <label class="choice"><input type="radio" name="build" value="pembaca"><span><strong>Pembaca</strong><small>Kitab terbuka. Tahan lama di teks panjang.</small></span></label>
+            <label class="choice"><input type="radio" name="build" value="taktik"><span><strong>Ahli Taktik</strong><small>Tombak pensil. Lihai pakai skill.</small></span></label>
+          </fieldset>
+          <fieldset class="choice-group"><legend class="label">Mode</legend>
+            <label class="choice"><input type="radio" name="mode" value="ujian" checked><span><strong>Ujian</strong><small>Cepat dan benar dapat Critical. Telat kena serang.</small></span></label>
+            <label class="choice"><input type="radio" name="mode" value="latihan"><span><strong>Latihan</strong><small>Waktu cuma dicatat. Musuh tidak menyerang.</small></span></label>
+          </fieldset>
+          <button class="btn btn-primary" type="submit">Ambil Senjata</button>
         </div>
-        <label class="field">
-          <span class="label">Nama panggilan</span>
-          <input id="inputName" name="nickname" maxlength="16" required autocomplete="nickname" placeholder="Misalnya: Raka">
-        </label>
-        <fieldset class="choice-group">
-          <legend class="label">Pilih build</legend>
-          <label class="choice"><input type="radio" name="build" value="analis" checked><span><strong>Analis</strong><small>Kuat di logika dan kuantitatif.</small></span></label>
-          <label class="choice"><input type="radio" name="build" value="pembaca"><span><strong>Pembaca</strong><small>Tahan lama di teks panjang.</small></span></label>
-          <label class="choice"><input type="radio" name="build" value="taktik"><span><strong>Ahli Taktik</strong><small>Lebih lihai pakai skill.</small></span></label>
-        </fieldset>
-        <fieldset class="choice-group">
-          <legend class="label">Mode</legend>
-          <label class="choice"><input type="radio" name="mode" value="ujian" checked><span><strong>Ujian</strong><small>Cepat dan benar dapat Critical. Telat kena serang.</small></span></label>
-          <label class="choice"><input type="radio" name="mode" value="latihan"><span><strong>Latihan</strong><small>Waktu cuma dicatat. Musuh tidak menyerang.</small></span></label>
-        </fieldset>
-        <button class="btn btn-primary" type="submit">Masuk ke Arsip</button>
       </form>
+    </section>
+
+    <!-- 1d. Markas -->
+    <section class="screen scene" id="screen-camp">
+      <div class="scene-bg" id="campBg"></div>
+      <div class="camp">
+        <div class="camp-stage">
+          <div class="camp-actor" id="campHero"></div>
+          <button type="button" class="camp-actor" id="btnTalk" aria-label="Ngobrol dengan Bu Laras"><span id="campKeeper"></span></button>
+          <p class="bubble" id="keeperSay" aria-live="polite">Klik aku kalau butuh saran.</p>
+        </div>
+        <div class="camp-ui">
+          <div class="status"><h2 id="campName"></h2><p class="label" id="campClass"></p><div id="campBars"></div></div>
+          <nav class="menu" aria-label="Menu markas">
+            <button type="button" class="menu-btn is-main" data-nav="map">Mulai Ekspedisi<small id="questText"></small></button>
+            <button type="button" class="menu-btn" data-nav="bestiary">Arsip Anomali<small id="sealedCount"></small></button>
+            <button type="button" class="menu-btn" data-nav="profile">Status Karakter<small>Atribut dan radar subtes</small></button>
+          </nav>
+        </div>
+      </div>
     </section>
 
     <!-- 2. Peta -->
@@ -88,7 +134,13 @@
           <div class="timer" id="timerBar"><i></i></div>
           <div class="timer-row"><span id="timerText">00:00</span><span class="muted" id="timerNote"></span></div>
         </div>
-        <div class="enemy-art" id="enemyArt"><span class="combo" id="comboText"></span></div>
+        <div class="enemy-art" id="stage">
+          <div class="stage-bg" id="stageBg"></div>
+          <div class="sprite sprite-hero" id="heroSprite"></div>
+          <div class="sprite sprite-enemy" id="enemyArt"></div>
+          <div class="fx" id="fx"></div>
+          <span class="combo" id="comboText"></span>
+        </div>
         <div class="hero">
           <div class="meter"><span class="label">HP</span><span class="meter-track"><i class="meter-fill" id="heroHpFill"></i></span><span class="meter-num" id="heroHpNum"></span></div>
           <div class="meter meter-mp"><span class="label">MP</span><span class="meter-track"><i class="meter-fill" id="heroMpFill"></i></span><span class="meter-num" id="heroMpNum"></span></div>
@@ -124,7 +176,8 @@
 
     <!-- 4. Log pertarungan -->
     <section class="screen" id="screen-log">
-      <div class="screen-head"><div><p class="label" id="logResult"></p><h2>Log Pertarungan</h2></div><button class="btn btn-primary" type="button" data-nav="map">Kembali ke Peta</button></div>
+      <div class="result" id="resultBanner"><strong id="resultRank"></strong><div><h2 id="resultTitle"></h2><p id="resultXp"></p></div></div>
+      <div class="screen-head"><div><p class="label" id="logResult"></p><h2>Log Pertarungan</h2></div><button class="btn btn-primary" type="button" data-nav="map">Lanjut ke Peta</button></div>
       <div class="stats">
         <div class="panel stat"><span class="label">Akurasi</span><strong id="statAccuracy">0%</strong></div>
         <div class="panel stat"><span class="label">Rata-rata waktu</span><strong id="statTime">0d</strong></div>
@@ -155,6 +208,18 @@
       </div>
     </section>
   </main>
+
+  <div class="cutin" id="cutin" hidden><div><span class="label" id="cutinKicker"></span><strong id="cutinTitle"></strong><p id="cutinSub"></p></div></div>
+
+  <dialog id="howDialog">
+    <form method="dialog" class="stack">
+      <h2>Cara Main</h2>
+      <p>Jawab soal untuk menyerang. Cepat dan benar menghasilkan <b>Critical</b>. Benar beruntun menaikkan combo dan mengisi Burst.</p>
+      <p><b>True Sight</b> memotong 2 jebakan, <b>Scan</b> memberi petunjuk, <b>Retreat</b> melewati soal.</p>
+      <p class="muted">Keyboard: 1–5 atau A–D jawab, Q W E skill, Enter lanjut.</p>
+      <button class="btn btn-primary" value="ok">Mengerti</button>
+    </form>
+  </dialog>
 
   <dialog id="checkpointDialog">
     <form method="dialog" class="stack">
